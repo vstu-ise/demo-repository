@@ -1,0 +1,65 @@
+.carousel { width: 100%; display: grid; gap: 12px; }
+.carousel-slide > * { width: 100%; }
+.calendar-controls { display: flex; gap: 12px; align-items: center; justify-content: space-between; width: 100%; }
+.calendar-controls h2 { text-align: center; }
+.calendar-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px; width: 100%; }
+.calendar-days button { border: 1px solid var(--line); border-radius: 8px; min-height: 40px; background: var(--card); padding: 4px; }
+.calendar-days button[aria-current] { background: var(--blue); color: var(--on-accent); font-weight: 700; }
+.event-photo { width: 100%; min-height: clamp(130px, 30vw, 260px); border-radius: 8px; }
+.carousel-window { overflow: hidden; width: 100%; }
+.carousel-slide { display: flex; }
+.calendar-weekday { text-align: center; font-weight: 700; font-size: .8125rem; }
+.carousel { position: relative; }
+.carousel-arrow {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 46px;
+  block-size: 46px;
+  margin-top: -23px;
+  border: 1px solid var(--blue);
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--on-accent);
+  box-shadow: 0 4px 14px rgb(27 42 73 / .22);
+  font-size: 20px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease, box-shadow .2s ease, background-color .18s ease;
+}
+.carousel-arrow--left { left: -14px; }
+.carousel-arrow--right { right: -14px; }
+.carousel[data-edge=left] .carousel-arrow--left,
+.carousel[data-edge=right] .carousel-arrow--right,
+.carousel-arrow:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.carousel-window:focus-visible { outline-offset: -2px; }
+.carousel .carousel-viewport {
+  --slide-gap: 16px;
+  --slide-step: calc((100% + var(--slide-gap)) / var(--slides-visible));
+  display: flex;
+  gap: var(--slide-gap);
+  padding: 0;
+  overflow: visible;
+}
+.carousel .carousel-slide:nth-child(n) {
+  display: flex;
+  flex: 0 0 calc(var(--slide-step) - var(--slide-gap));
+  margin-block: 4px;
+}
+.carousel-window { padding: 0 5px; }
+.carousel-viewport[data-direction="1"] { animation: carousel-next .34s cubic-bezier(.25,.65,.25,1) both; }
+.carousel-viewport[data-direction="-1"] { animation: carousel-previous .34s cubic-bezier(.25,.65,.25,1) both; }
+@keyframes carousel-next {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-1 * var(--slide-step))); }
+}
+@keyframes carousel-previous {
+  from { transform: translateX(calc(-1 * var(--slide-step))); }
+  to { transform: translateX(0); }
+}

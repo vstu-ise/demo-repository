@@ -1,0 +1,69 @@
+    <div class="layout-block gap-14">
+      <h1 class="layout-text text-size-52 text-weight-700 text-tight text-tone-ink layout-display responsive-display">Студентам</h1>
+      <p class="layout-text text-size-18 text-weight-400 text-normal text-tone-muted">Объявления, документы и учебные ресурсы</p>
+    </div>
+    <section class="flow">
+      <h2>Объявления</h2>
+    <div class="widget" data-widget="student-news" v-cloak>
+      [[include shared/templates/load-error.html]]
+          <div v-if="studentNews.length" class="content-grid">
+            <content-card v-for="item of studentNews" :key="item.id" type="news" :item="item" :lang="lang" :url="href"></content-card>
+          </div>
+          <p v-else role="status">{{ loading ? t('Загрузка…','Loading…') : t('Новых объявлений пока нет','No announcements yet') }}</p>
+
+    </div>
+    </section>
+    <div class="layout-block gap-20">
+      <h2 class="layout-text text-size-34 text-weight-700 text-tight text-tone-ink layout-heading">Учебные ресурсы</h2>
+      <div class="layout-block gap-16">
+        <div class="layout-block layout-row layout-equal columns-3 gap-16">
+          <div class="layout-block layout-filled surface-white layout-card layout-bordered border-line gap-12 pad-24-24-24-24 radius-14">
+            <h3 class="layout-text text-size-21 text-weight-700 text-normal text-tone-ink">Личный кабинет</h3>
+            <a class="layout-block layout-filled surface-blue pad-13-18-13-18 radius-8 layout-link layout-button" href="https://eos2.vstu.ru/">
+              <p class="layout-text text-size-14 text-weight-700 text-normal text-tone-white">Открыть личный кабинет ↗</p>
+            </a>
+          </div>
+          <div class="layout-block layout-filled surface-white layout-card layout-bordered border-line gap-12 pad-24-24-24-24 radius-14">
+            <h3 class="layout-text text-size-21 text-weight-700 text-normal text-tone-ink">Электронная информационно-образовательная среда</h3>
+            <a class="layout-block layout-filled surface-blue pad-13-18-13-18 radius-8 layout-link layout-button" href="https://eos2.vstu.ru/">
+              <p class="layout-text text-size-14 text-weight-700 text-normal text-tone-white">Перейти в ЭИОС ↗</p>
+            </a>
+          </div>
+          <div class="layout-block layout-filled surface-white layout-card layout-bordered border-line gap-12 pad-24-24-24-24 radius-14">
+            <h3 class="layout-text text-size-21 text-weight-700 text-normal text-tone-ink">Расписание</h3>
+            <a class="layout-block layout-filled surface-blue pad-13-18-13-18 radius-8 layout-link layout-button" href="https://www.vstu.ru/student/raspisaniya/">
+              <p class="layout-text text-size-14 text-weight-700 text-normal text-tone-white">Открыть расписание ↗</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section class="flow">
+    <div class="widget" data-widget="resources" v-cloak>
+      <template v-if="content.resources.length">
+        <h2>Документы</h2>
+          <div class="content-grid">
+            <article v-for="resource of content.resources" :key="resource.id" class="card flow">
+              <h3>{{ localized(resource.title) }}</h3>
+              <p v-if="resource.summary">{{ localized(resource.summary) }}</p>
+              <a v-if="resource.url" class="button" :href="resource.url">Открыть документ ↗</a>
+            </article>
+          </div>
+
+      </template>
+      <template v-else>
+        <div class="layout-block layout-filled surface-white layout-card layout-bordered border-line gap-12 pad-24-24-24-24 radius-14">
+          <h3 class="layout-text text-size-22 text-weight-700 text-normal text-tone-ink">Документы</h3>
+          <p class="layout-text text-size-13 text-weight-700 text-normal text-tone-muted">Памятка по учебной практике</p>
+          <p class="layout-text text-size-16 text-weight-400 text-normal text-tone-muted">Файл будет добавлен после согласования кафедрой</p>
+        </div>
+      </template>
+    </div>
+    </section>
+    <div class="layout-block layout-filled surface-white layout-card layout-bordered border-line gap-12 pad-24-24-24-24 radius-14">
+      <h3 class="layout-text text-size-22 text-weight-700 text-normal text-tone-ink">Нужна помощь?</h3>
+      <p class="layout-text text-size-16 text-weight-400 text-normal text-tone-muted">Пишите на [[contact.email]], ответим в рабочие дни</p>
+      <a class="layout-block layout-filled surface-tint pad-13-18-13-18 radius-8 layout-link layout-button" href="mailto:[[contact.email]]">
+        <p class="layout-text text-size-14 text-weight-700 text-normal text-tone-blue">Написать на кафедру</p>
+      </a>
+    </div>

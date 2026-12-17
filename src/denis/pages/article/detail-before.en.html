@@ -1,0 +1,2 @@
+<div v-else class="event-photo photo-placeholder">Event photo</div>
+          <p v-if="detail.item.eventDate">{{ formatDate(detail.item.eventDate,lang) }} · {{ detail.item.time }} · {{ localized(detail.item.venue) }}</p>

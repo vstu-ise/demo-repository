@@ -1,0 +1,12 @@
+{
+  "id": "news",
+  "section": "news",
+  "en": {
+    "title": "News · ISE Department",
+    "description": "Department of Information Systems in Economics, VSTU"
+  },
+  "ru": {
+    "title": "Новости · Кафедра ИСЭ",
+    "description": "Кафедра «Информационные системы в экономике» ВолгГТУ"
+  }
+}

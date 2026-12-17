@@ -1,0 +1,13 @@
+{
+  "id": "article",
+  "section": "news",
+  "ru": {
+    "title": "День открытых дверей · Кафедра ИСЭ",
+    "description": "Кафедра «Информационные системы в экономике» ВолгГТУ"
+  },
+  "detail": "news",
+  "en": {
+    "title": "Open Day · ISE Department",
+    "description": "Department of Information Systems in Economics, VSTU"
+  }
+}

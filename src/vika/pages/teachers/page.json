@@ -1,0 +1,12 @@
+{
+  "id": "teachers",
+  "section": "teachers",
+  "en": {
+    "title": "Faculty · ISE Department",
+    "description": "Department of Information Systems in Economics, VSTU"
+  },
+  "ru": {
+    "title": "Преподаватели · Кафедра ИСЭ",
+    "description": "Кафедра «Информационные системы в экономике» ВолгГТУ"
+  }
+}

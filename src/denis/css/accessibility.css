@@ -1,0 +1,6 @@
+.large-text .calendar-days { grid-template-columns: repeat(auto-fit,minmax(min(100%,3rem),1fr)); }
+.large-text .calendar-weekday, .large-text .calendar-spacer { display: none; }
+.large-text .carousel-arrow { top: 0; margin-top: 0; }
+.large-text .can-slide .carousel-window { padding-top: 51px; }
+.large-text .carousel-arrow--left { left: 5px; }
+.large-text .carousel-arrow--right { right: 5px; }

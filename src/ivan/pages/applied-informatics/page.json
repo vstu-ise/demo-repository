@@ -1,0 +1,12 @@
+{
+  "id": "program",
+  "section": "programs",
+  "ru": {
+    "title": "Прикладная информатика · Кафедра ИСЭ",
+    "description": "Кафедра «Информационные системы в экономике» ВолгГТУ"
+  },
+  "en": {
+    "title": "Applied Informatics · ISE Department",
+    "description": "Department of Information Systems in Economics, VSTU"
+  }
+}

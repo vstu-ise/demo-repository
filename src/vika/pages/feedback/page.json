@@ -1,0 +1,12 @@
+{
+  "id": "feedback",
+  "section": "contacts",
+  "en": {
+    "title": "Contact us · ISE Department",
+    "description": "Department of Information Systems in Economics, VSTU"
+  },
+  "ru": {
+    "title": "Напишите нам · Кафедра ИСЭ",
+    "description": "Кафедра «Информационные системы в экономике» ВолгГТУ"
+  }
+}

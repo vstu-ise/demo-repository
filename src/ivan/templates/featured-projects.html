@@ -1,0 +1,6 @@
+    <div class="widget" data-widget="featured-projects" v-cloak>
+      [[include shared/templates/load-error.html]]
+      <div v-if="featuredProjects.length" class="content-grid related-grid">
+        <content-card v-for="item of featuredProjects" :key="item.id" type="project" :item="item" :lang="lang" :url="href"></content-card>
+      </div>
+    </div>

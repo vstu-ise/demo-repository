@@ -1,0 +1,6 @@
+<section v-if="relatedNews.length" class="flow">
+        <h2>Читайте также</h2>
+        <div class="content-grid related-grid">
+          <content-card v-for="item of relatedNews" :key="item.id" type="news" :item="item" :lang="lang" :url="href"></content-card>
+        </div>
+      </section>
