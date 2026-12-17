@@ -1,0 +1,18 @@
+{
+  "missing_title": {
+    "ru": "Страница не найдена",
+    "en": "Page not found"
+  },
+  "missing_intro": {
+    "ru": "Возможно, ссылка устарела.",
+    "en": "This link may be out of date."
+  },
+  "missing_home": {
+    "ru": "На главную",
+    "en": "Home"
+  },
+  "missing_search": {
+    "ru": "Поиск",
+    "en": "Search"
+  }
+}

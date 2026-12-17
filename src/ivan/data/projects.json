@@ -1,0 +1,107 @@
+[
+  {
+    "id": "expert",
+    "category": "software",
+    "title": {
+      "ru": "Экспертная система разработки стратегии развития предприятия",
+      "en": "Expert system for business strategy development"
+    },
+    "technology": {
+      "ru": "Java",
+      "en": "Java"
+    },
+    "client": {
+      "ru": "Заказчик уточняется",
+      "en": "Client to be confirmed"
+    },
+    "summary": {
+      "ru": "Программа помогает выбрать стратегию развития предприятия.",
+      "en": "The software helps businesses choose a development strategy."
+    },
+    "image": "assets/images/strategy.png"
+  },
+  {
+    "id": "project",
+    "category": "web",
+    "title": {
+      "ru": "Онлайн-игра «Финансовая грамотность»",
+      "en": "Financial Literacy online game"
+    },
+    "technology": {
+      "ru": "Python, Django",
+      "en": "Python, Django"
+    },
+    "client": {
+      "ru": "Волгоградский филиал Банка России",
+      "en": "Volgograd Branch of the Bank of Russia"
+    },
+    "summary": {
+      "ru": "Игра учит основам финансовой грамотности.",
+      "en": "The game teaches the basics of financial literacy."
+    },
+    "image": "assets/images/financial-literacy.png"
+  },
+  {
+    "id": "forecast",
+    "category": "data",
+    "title": {
+      "ru": "Система прогнозирования развития рынка труда Волгоградской области",
+      "en": "Labour market forecasting for the Volgograd region"
+    },
+    "technology": {
+      "ru": "Python, Data Science, машинное обучение",
+      "en": "Python, Data Science, machine learning"
+    },
+    "client": {
+      "ru": "Волгоградский филиал Банка России",
+      "en": "Volgograd Branch of the Bank of Russia"
+    },
+    "summary": {
+      "ru": "Обучающаяся система анализирует большие данные о рынке труда.",
+      "en": "The system uses machine learning to analyse large labour market datasets."
+    },
+    "image": "assets/images/labour-market.png"
+  },
+  {
+    "id": "oldwhale",
+    "category": "web",
+    "title": {
+      "ru": "Сайт ресторана Old Whale",
+      "en": "Old Whale restaurant website"
+    },
+    "technology": {
+      "ru": "HTML5, CSS3, JavaScript",
+      "en": "HTML5, CSS3, JavaScript"
+    },
+    "client": {
+      "ru": "Ресторан Old Whale, Санкт-Петербург",
+      "en": "Old Whale restaurant, St Petersburg"
+    },
+    "summary": {
+      "ru": "Динамический сайт, который студенты разработали по заказу.",
+      "en": "A dynamic website built to the restaurant’s brief."
+    },
+    "image": "assets/images/old-whale.png"
+  },
+  {
+    "id": "mobileapp",
+    "category": "mobile",
+    "title": {
+      "ru": "Мобильное приложение ООО «ДЕЙЛИ-ЛАНЧ»",
+      "en": "Mobile app for DAILY LUNCH LLC"
+    },
+    "technology": {
+      "ru": "Java, Android Studio",
+      "en": "Java, Android Studio"
+    },
+    "client": {
+      "ru": "ООО «ДЕЙЛИ-ЛАНЧ», Санкт-Петербург",
+      "en": "DAILY LUNCH LLC, St Petersburg"
+    },
+    "summary": {
+      "ru": "Мобильное приложение для предприятия общепита.",
+      "en": "A mobile app for a food service business."
+    },
+    "image": "assets/images/daily-lunch.png"
+  }
+]

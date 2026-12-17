@@ -1,0 +1,32 @@
+name: Сборка сайта
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Собрать статический сайт
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить исходники
+        uses: actions/checkout@v4
+      - name: Подготовить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Собрать сайт
+        run: python build.py
+      - name: Сохранить готовый сайт
+        uses: actions/upload-artifact@v4
+        with:
+          name: ise-site
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error

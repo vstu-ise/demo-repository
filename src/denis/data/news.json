@@ -1,0 +1,266 @@
+[
+  {
+    "id": "article",
+    "date": "2026-12-18",
+    "category": "events",
+    "title": {
+      "ru": "День открытых дверей",
+      "en": "Open Day"
+    },
+    "summary": {
+      "ru": "Знакомство с программами, лабораториями и студенческими работами.",
+      "en": "Explore the programmes, laboratories and student work."
+    },
+    "body": {
+      "ru": [
+        "Подробности и материалы будут опубликованы после согласования кафедрой."
+      ],
+      "en": [
+        "Details and materials will be published after department approval."
+      ]
+    },
+    "demo": true,
+    "eventDate": "2026-12-18",
+    "time": "14:00",
+    "venue": {
+      "ru": "ВолгГТУ, ауд. В-710",
+      "en": "VSTU, room V-710"
+    }
+  },
+  {
+    "id": "event",
+    "date": "2026-12-16",
+    "category": "student-projects",
+    "title": {
+      "ru": "Встреча о студенческих проектах",
+      "en": "Student projects meeting"
+    },
+    "summary": {
+      "ru": "Обсудим темы, команды и первые шаги в работе над учебным проектом.",
+      "en": "Discuss topics, teams and how to get started."
+    },
+    "body": {
+      "ru": [
+        "Подробности и материалы будут опубликованы после согласования кафедрой."
+      ],
+      "en": [
+        "Details and materials will be published after department approval."
+      ]
+    },
+    "demo": true,
+    "eventDate": "2026-12-16",
+    "time": "15:00",
+    "venue": {
+      "ru": "ВолгГТУ, ауд. В-710",
+      "en": "VSTU, room V-710"
+    }
+  },
+  {
+    "id": "contest",
+    "date": "2026-12-14",
+    "category": "contests",
+    "title": {
+      "ru": "Конкурс учебных проектов",
+      "en": "Student project competition"
+    },
+    "summary": {
+      "ru": "Студенты представят решения для бизнеса и анализа данных.",
+      "en": "Students will present business and data analysis solutions."
+    },
+    "body": {
+      "ru": [
+        "Подробности и материалы будут опубликованы после согласования кафедрой."
+      ],
+      "en": [
+        "Details and materials will be published after department approval."
+      ]
+    },
+    "demo": true
+  },
+  {
+    "id": "note",
+    "date": "2026-12-10",
+    "category": "news",
+    "title": {
+      "ru": "Материалы для студентов",
+      "en": "Student resources"
+    },
+    "summary": {
+      "ru": "Подборка учебных ресурсов и документов кафедры.",
+      "en": "A selection of department resources and documents."
+    },
+    "body": {
+      "ru": [
+        "Подробности и материалы будут опубликованы после согласования кафедрой."
+      ],
+      "en": [
+        "Details and materials will be published after department approval."
+      ]
+    },
+    "demo": true
+  },
+  {
+    "id": "practice-guide",
+    "date": "2026-12-17",
+    "category": "news",
+    "title": {
+      "ru": "Подготовили памятку по учебной практике",
+      "en": "A new guide to student placements"
+    },
+    "summary": {
+      "ru": "В памятке собрали этапы подготовки, список документов и рекомендации по отчёту.",
+      "en": "The guide covers preparation, required documents and writing the placement report."
+    },
+    "body": {
+      "ru": [
+        "Перед началом практики обсудите с руководителем задачи и сроки. В отчёте опишите, какую задачу вы решали, какие инструменты использовали и какой результат получили.",
+        "Образцы документов кафедра размещает в разделе «Студентам»."
+      ],
+      "en": [
+        "Before the placement begins, discuss your tasks and deadlines with your supervisor. In the report, explain the problem you worked on, the tools you used and the outcome.",
+        "Document templates are shared in the Students section."
+      ]
+    },
+    "forStudents": true,
+    "demo": true
+  },
+  {
+    "id": "data-workshop",
+    "date": "2026-12-16",
+    "category": "events",
+    "title": {
+      "ru": "Практикум по визуализации данных",
+      "en": "Data visualisation workshop"
+    },
+    "summary": {
+      "ru": "Участники построят графики по открытому набору данных и обсудят, как представить результаты исследования.",
+      "en": "Participants will chart an open dataset and discuss how to communicate their findings."
+    },
+    "body": {
+      "ru": [
+        "Начнём с проверки данных и выбора подходящего графика. Затем участники сравнят варианты визуализации и подготовят короткое объяснение результата.",
+        "Практикум рассчитан на начинающих. Можно принести ноутбук."
+      ],
+      "en": [
+        "We will start by checking the data and choosing a suitable chart. Participants will then compare visualisations and prepare a short explanation of their results.",
+        "The workshop is designed for beginners. Bring a laptop if you can."
+      ]
+    },
+    "eventDate": "2026-12-21",
+    "time": "15:30",
+    "venue": {
+      "ru": "ВолгГТУ, ауд. В-710",
+      "en": "VSTU, room V-710"
+    },
+    "forStudents": true,
+    "demo": true
+  },
+  {
+    "id": "student-prototype",
+    "date": "2026-12-15",
+    "category": "student-projects",
+    "title": {
+      "ru": "Студенты показали прототип сервиса для учебных команд",
+      "en": "Students presented a prototype for project teams"
+    },
+    "summary": {
+      "ru": "В прототипе можно распределять задачи и отмечать, на каком этапе находится работа.",
+      "en": "The prototype helps teams assign tasks and track progress."
+    },
+    "body": {
+      "ru": [
+        "Команда показала доску задач, карточку проекта и историю изменений. На обсуждении студенты собрали замечания к мобильной версии и уточнили, какие сведения должны видеть участники команды.",
+        "Следующий этап проекта — проверить сценарий на учебной группе."
+      ],
+      "en": [
+        "The team demonstrated a task board, a project page and a change history. During discussion, students gathered feedback on the mobile layout and clarified what information team members need.",
+        "The next step is to test the workflow with a class group."
+      ]
+    },
+    "demo": true
+  },
+  {
+    "id": "applicant-qa",
+    "date": "2026-12-14",
+    "category": "events",
+    "title": {
+      "ru": "Онлайн-встреча для абитуриентов",
+      "en": "Online Q&A for applicants"
+    },
+    "summary": {
+      "ru": "Разберём, чем отличаются программы, какие дисциплины изучают на первом курсе и где найти правила приёма.",
+      "en": "Compare the programmes, explore first-year subjects and find official admissions guidance."
+    },
+    "body": {
+      "ru": [
+        "На встрече представим «Прикладную информатику» и «Бизнес-информатику» и покажем примеры учебных проектов. Во второй части ответим на вопросы о предметах и поступлении.",
+        "Актуальные сроки и документы публикует приёмная комиссия ВолгГТУ."
+      ],
+      "en": [
+        "We will introduce Applied Informatics and Business Informatics and show examples of student projects. The second half will cover questions about subjects and applying.",
+        "The VSTU Admissions Office publishes current deadlines and requirements."
+      ]
+    },
+    "eventDate": "2026-12-23",
+    "time": "17:00",
+    "venue": {
+      "ru": "Онлайн",
+      "en": "Online"
+    },
+    "demo": true
+  },
+  {
+    "id": "winter-reading",
+    "date": "2026-12-12",
+    "category": "news",
+    "title": {
+      "ru": "Собрали материалы по веб-разработке и базам данных",
+      "en": "A study selection on web development and databases"
+    },
+    "summary": {
+      "ru": "Подборка поможет повторить вёрстку, работу с формами и основы запросов к базе данных.",
+      "en": "Review web layouts, form handling and basic database queries."
+    },
+    "body": {
+      "ru": [
+        "Начните с небольшой страницы с формой, затем опишите, какие данные приложение хранит и как их получает. Проверьте проект с клавиатуры и на узком экране.",
+        "Для практики можно взять одну задачу из каталога студенческих проектов и сформулировать требования к её интерфейсу."
+      ],
+      "en": [
+        "Start with a small page and a form, then describe what data the application stores and how it retrieves it. Test the project with a keyboard and on a narrow screen.",
+        "For practice, pick a problem from the student project catalogue and write down its interface requirements."
+      ]
+    },
+    "forStudents": true,
+    "demo": true
+  },
+  {
+    "id": "project-review",
+    "date": "2026-12-11",
+    "category": "events",
+    "title": {
+      "ru": "Зимний разбор студенческих проектов",
+      "en": "Winter student project review"
+    },
+    "summary": {
+      "ru": "Команды обсудят результаты первого этапа и получат обратную связь по интерфейсам и данным.",
+      "en": "Teams will share first-stage results and get feedback on interfaces and data."
+    },
+    "body": {
+      "ru": [
+        "Каждая команда кратко расскажет о задаче, покажет работающий сценарий и назовёт одно решение, которое хочет обсудить. После показа участники соберут вопросы и договорятся о следующих шагах."
+      ],
+      "en": [
+        "Each team will introduce its problem, demonstrate one working scenario and bring one design decision for discussion. After the demos, participants will collect questions and agree on next steps."
+      ]
+    },
+    "eventDate": "2027-01-15",
+    "time": "14:00",
+    "venue": {
+      "ru": "ВолгГТУ, ауд. В-710",
+      "en": "VSTU, room V-710"
+    },
+    "forStudents": true,
+    "demo": true
+  }
+]

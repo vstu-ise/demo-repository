@@ -1,0 +1,52 @@
+@media (max-width: 1020px) {
+  .content-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .layout-row.layout-equal { grid-template-columns: repeat(min(2, var(--fig-columns)), minmax(0,1fr)); }
+}
+@media (max-width: 700px) {
+  :root { --gutter: clamp(12px, 5.13vw, 28px); }
+  .site-header { padding-block: 12px; }
+  .site-header .container { width: calc(100% - 32px); }
+  .utilities { gap: 0; }
+  .utility { font-size: .8125rem; padding-inline: 5px; }
+  .brand { font-size: .95rem; gap: 5px; }
+  .brand img { width: 42px; flex-basis: 42px; }
+  .access-toggle { display: none; }
+  .menu-toggle, .mobile-access { display: inline-flex; }
+  .primary-nav:not(.open) { display: none; }
+  .primary-nav { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .primary-nav a { font-size: 1rem; }
+  .footer-nav { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .content-grid { grid-template-columns: minmax(0,1fr); }
+  .layout-row.layout-equal { grid-template-columns: minmax(0,1fr); }
+  .layout-row > :not(.layout-link) { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+@media (hover: hover) {
+  :where(.button, .layout-button, .carousel-arrow):hover:not(:disabled) {
+    transform: scale(1.035);
+    box-shadow: 0 4px 12px rgb(27 42 73 / .16);
+  }
+  :where(.utility, .primary-nav a):hover { background-color: var(--tint); }
+  :where(.brand, .site-footer a, .card-title a, .result-card, .layout-link:not(.layout-button)):hover {
+    filter: brightness(.83);
+  }
+  .site-footer a:hover { opacity: .84; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.button, .layout-button, .utility, .primary-nav a, .carousel-arrow):is(:hover,:active) { transform: none; }
+}
+@media (max-width: 1020px) {
+  .layout-skill-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .layout-skill-grid > .layout-block:nth-child(n) { grid-column: auto; }
+}
+@media (max-width: 700px) {
+  .layout-skill-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 700px) {
+  .layout-hero { padding-block: 26px; }
+  .main .layout-display { font-size: 1.5rem; }
+  .layout-hero .layout-row { flex-direction: column; align-items: flex-start; }
+  .main .layout-heading { font-size: 1.5rem; }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "project",
+  "section": "projects",
+  "en": {
+    "title": "Financial Literacy online game · ISE Department",
+    "description": "Department of Information Systems in Economics, VSTU"
+  },
+  "detail": "project",
+  "ru": {
+    "title": "Онлайн-игра «Финансовая грамотность» · Кафедра ИСЭ",
+    "description": "Кафедра «Информационные системы в экономике» ВолгГТУ"
+  }
+}

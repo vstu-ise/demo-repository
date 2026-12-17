@@ -1,0 +1,12 @@
+{
+  "id": "about",
+  "section": "about",
+  "ru": {
+    "title": "О кафедре · Кафедра ИСЭ",
+    "description": "Кафедра «Информационные системы в экономике» ВолгГТУ"
+  },
+  "en": {
+    "title": "About · ISE Department",
+    "description": "Department of Information Systems in Economics, VSTU"
+  }
+}

@@ -1,0 +1,18 @@
+    <div class="layout-block gap-14">
+      <h1 class="layout-text text-size-52 text-weight-700 text-tight text-tone-ink layout-display responsive-display">Student projects</h1>
+      <p class="layout-text text-size-18 text-weight-400 text-normal text-tone-muted">Real projects for banking, business and research</p>
+    </div>
+    <nav class="actions" data-filters aria-label="Project filter">
+      <a class="button primary" href="[[url projects]]" aria-current="page">All</a>
+      <a class="button" href="[[url projects]]?category=web">Web</a>
+      <a class="button" href="[[url projects]]?category=mobile">Mobile apps</a>
+      <a class="button" href="[[url projects]]?category=data">Data analysis</a>
+      <a class="button" href="[[url projects]]?category=software">Application software</a>
+    </nav>
+    <div class="widget" data-widget="projects" v-cloak>
+      [[include shared/templates/load-error.html]]
+      <div v-if="filteredProjects.length" class="content-grid">
+        <content-card v-for="item of filteredProjects" :key="item.id" type="project" :item="item" :lang="lang" :url="href"></content-card>
+      </div>
+      <p v-else role="status">{{ loading ? t('Загрузка проектов…', 'Loading projects…') : t('Здесь пока нет проектов', 'No projects yet') }}</p>
+    </div>
