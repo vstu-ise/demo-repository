@@ -1,0 +1,44 @@
+.programme-tabs [role="tab"] { --fig-fill: var(--tint); }
+.programme-sections:not([data-v-app]) #programme-tab-skills,
+.programme-tabs [aria-selected="true"] { --fig-fill: var(--blue); }
+.programme-sections:not([data-v-app]) #programme-tab-skills .layout-text,
+.programme-tabs [aria-selected="true"] .layout-text { --fig-tone: var(--on-accent); }
+.programme-tabs [role="tab"]:not([aria-selected="true"]):not(#programme-tab-skills) .layout-text,
+.programme-tabs [aria-selected="false"] .layout-text { --fig-tone: var(--blue); }
+[data-theme] .programme-tabs [aria-selected="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+[data-theme] .programme-tabs [role="tab"] .layout-text { color: var(--ink); }
+.programme-panel { width: 100%; }
+.programme-sections:not([data-v-app]) .programme-pane { display: none; }
+body[data-page="program"] .programme-sections:not([data-v-app]) [data-section="skills"].programme-pane,
+body[data-page="program-years"] .programme-sections:not([data-v-app]) [data-section="subjects"].programme-pane,
+body[data-page="program-career"] .programme-sections:not([data-v-app]) [data-section="careers"].programme-pane {
+  display: block;
+}
+.project-list-fade-enter-active,
+.programme-fade-enter-active,
+.project-list-fade-leave-active,
+.programme-fade-leave-active {
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+.project-list-fade-enter-from,
+.programme-fade-enter-from,
+.project-list-fade-leave-to,
+.programme-fade-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-list-fade-enter-active,
+  .programme-fade-enter-active,
+  .project-list-fade-leave-active,
+  .programme-fade-leave-active { transition: none; }
+  .project-list-fade-enter-from,
+  .programme-fade-enter-from,
+  .project-list-fade-leave-to,
+  .programme-fade-leave-to { opacity: 1; transform: none; }
+}
+
+.project-results { width: 100%; }

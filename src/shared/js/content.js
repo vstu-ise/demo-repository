@@ -12,7 +12,16 @@
   };
   const detailKey = (type, id) => type + ':' + id;
   const ContentCard = defineComponent({
-    props: { item: Object, type: String, lang: String, url: Function },
+    props: {
+  item: Object,
+  type: String,
+  lang: String,
+  url: Function,
+  priority: {
+    type: Boolean,
+    default: false
+  }
+},
     template: '#content-card-template',
     setup(props) {
       return { card: computed(() => {

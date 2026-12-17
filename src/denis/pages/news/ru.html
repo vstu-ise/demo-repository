@@ -2,29 +2,4 @@
       <h1 class="layout-text text-size-52 text-weight-700 text-tight text-tone-ink layout-display responsive-display">Новости и мероприятия</h1>
       <p class="layout-text text-size-18 text-weight-400 text-normal text-tone-muted">Лента кафедры ИСЭ</p>
     </div>
-    <div class="layout-block layout-row gap-10">
-      <a class="layout-block layout-filled surface-blue pad-13-18-13-18 radius-8 layout-link layout-button" href="[[url news]]">
-        <p class="layout-text text-size-14 text-weight-700 text-normal text-tone-white">Список</p>
-      </a>
-      <a class="layout-block layout-filled surface-tint pad-13-18-13-18 radius-8 layout-link layout-button" href="[[url calendar]]">
-        <p class="layout-text text-size-14 text-weight-700 text-normal text-tone-blue">Календарь</p>
-      </a>
-    </div>
-    <nav class="actions" data-filters aria-label="Фильтр новостей">
-      <a class="button primary" href="[[url news]]" aria-current="page">Все</a>
-      <a class="button" href="[[url news]]?category=news">Новости</a>
-      <a class="button" href="[[url news]]?category=events">Мероприятия</a>
-      <a class="button" href="[[url news]]?category=contests">Конкурсы</a>
-      <a class="button" href="[[url news]]?category=student-projects">Студенческие проекты</a>
-    </nav>
-    <div class="widget" data-widget="news" v-cloak>
-      [[include shared/templates/load-error.html]]
-      <p v-if="loading && !filteredNews.length" role="status">Загрузка новостей…</p>
-      <div v-else-if="filteredNews.length" class="content-grid">
-        <content-card v-for="item of filteredNews" :key="item.id" type="news" :item="item" :lang="lang" :url="href"></content-card>
-      </div>
-      <div v-else class="card flow">
-        <h2>Здесь пока пусто. Загляните позже или перейдите в календарь мероприятий</h2>
-        <a class="button" href="[[url calendar]]">Календарь мероприятий</a>
-      </div>
-    </div>
+[[include denis/templates/news-list.html]]

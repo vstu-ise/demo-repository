@@ -1,0 +1,20 @@
+    <div class="widget projects-widget" data-widget="projects" v-cloak>
+      <nav class="actions" :aria-label="t('Фильтр проектов', 'Project filter')" @keydown="onFilterKey">
+        <a v-for="key in filters" :key="key" class="button" :class="{ primary: selected === key }"
+          :href="linkFor(key)" :aria-current="selected === key ? 'true' : null"
+          aria-controls="project-results" @click="selectFilter($event, key)">{{ filterLabel(key) }}</a>
+      </nav>
+      [[include shared/templates/load-error.html]]
+      <div id="project-results" class="flow project-results" aria-live="polite" :aria-busy="loading">
+        <transition name="project-list-fade" mode="out-in" @before-leave="lockResults"
+          @enter="resizeResults" @after-enter="releaseResults" @enter-cancelled="releaseResults">
+          <div :key="selected" class="project-results-content">
+            <div v-if="filteredProjects.length" class="content-grid">
+              <content-card v-for="(item, index) in filteredProjects" :key="item.id" type="project"
+                :item="item" :lang="lang" :url="href" :priority="index === 0"></content-card>
+            </div>
+            <p v-else role="status">{{ loading ? t('Загрузка проектов…', 'Loading projects…') : t('Здесь пока нет проектов', 'No projects yet') }}</p>
+          </div>
+        </transition>
+      </div>
+    </div>
