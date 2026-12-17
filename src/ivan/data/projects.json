@@ -18,7 +18,7 @@
       "ru": "Программа помогает выбрать стратегию развития предприятия.",
       "en": "The software helps businesses choose a development strategy."
     },
-    "image": "assets/images/strategy.png"
+    "image": "assets/images/strategy.webp"
   },
   {
     "id": "project",
@@ -39,7 +39,7 @@
       "ru": "Игра учит основам финансовой грамотности.",
       "en": "The game teaches the basics of financial literacy."
     },
-    "image": "assets/images/financial-literacy.png"
+    "image": "assets/images/financial-literacy.webp"
   },
   {
     "id": "forecast",
@@ -60,7 +60,7 @@
       "ru": "Обучающаяся система анализирует большие данные о рынке труда.",
       "en": "The system uses machine learning to analyse large labour market datasets."
     },
-    "image": "assets/images/labour-market.png"
+    "image": "assets/images/labour-market.webp"
   },
   {
     "id": "oldwhale",
@@ -81,7 +81,7 @@
       "ru": "Динамический сайт, который студенты разработали по заказу.",
       "en": "A dynamic website built to the restaurant’s brief."
     },
-    "image": "assets/images/old-whale.png"
+    "image": "assets/images/old-whale.webp"
   },
   {
     "id": "mobileapp",
@@ -102,6 +102,6 @@
       "ru": "Мобильное приложение для предприятия общепита.",
       "en": "A mobile app for a food service business."
     },
-    "image": "assets/images/daily-lunch.png"
+    "image": "assets/images/daily-lunch.webp"
   }
 ]

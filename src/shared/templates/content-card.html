@@ -1,7 +1,12 @@
 <template id="content-card-template">
 <article class="card content-card" :class="'content-card--' + type">
   <div v-if="!card.isNews" class="card-media" :class="{ portrait: card.isTeacher }">
-    <img v-if="card.image" :src="card.image" :alt="card.alt" loading="lazy" decoding="async">
+    <img v-if="card.image"
+     :src="card.image"
+     :alt="card.alt"
+     :loading="priority ? 'eager' : 'lazy'"
+     :fetchpriority="priority ? 'high' : 'auto'"
+     decoding="async">
     <span v-else class="photo-placeholder">{{ card.isTeacher ? (lang === 'ru' ? 'Фото преподавателя' : 'Faculty photo') : '' }}</span>
   </div>
   <p class="card-meta clamp-one">{{ card.meta }}</p>
