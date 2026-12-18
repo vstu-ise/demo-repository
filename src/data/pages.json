@@ -1,0 +1,85 @@
+{
+  "article": {
+    "id": "article",
+    "section": "news",
+    "detail": "news"
+  },
+  "calendar": {
+    "id": "calendar",
+    "section": "news",
+    "template": "news"
+  },
+  "news": {
+    "id": "news",
+    "section": "news"
+  },
+  "applicants": {
+    "id": "apply",
+    "section": "apply"
+  },
+  "applied-informatics": {
+    "id": "program",
+    "section": "programs"
+  },
+  "applied-informatics-careers": {
+    "id": "program-career",
+    "section": "programs",
+    "template": "applied-informatics"
+  },
+  "applied-informatics-subjects": {
+    "id": "program-years",
+    "section": "programs",
+    "template": "applied-informatics"
+  },
+  "business-informatics": {
+    "id": "business",
+    "section": "programs"
+  },
+  "programs": {
+    "id": "programs",
+    "section": "programs"
+  },
+  "project": {
+    "id": "project",
+    "section": "projects",
+    "detail": "project"
+  },
+  "projects": {
+    "id": "projects",
+    "section": "projects"
+  },
+  "about": {
+    "id": "about",
+    "section": "about"
+  },
+  "contacts": {
+    "id": "contacts",
+    "section": "contacts"
+  },
+  "index": {
+    "id": "home"
+  },
+  "404": {
+    "id": "404"
+  },
+  "feedback": {
+    "id": "feedback",
+    "section": "contacts"
+  },
+  "search": {
+    "id": "search"
+  },
+  "students": {
+    "id": "students",
+    "section": "students"
+  },
+  "teacher": {
+    "id": "teacher",
+    "section": "teachers",
+    "detail": "teacher"
+  },
+  "teachers": {
+    "id": "teachers",
+    "section": "teachers"
+  }
+}

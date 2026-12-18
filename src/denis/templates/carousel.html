@@ -1,4 +1,0 @@
-    <div class="widget" data-widget="carousel" v-cloak>
-      <news-carousel v-if="latestNews.length" :items="latestNews" :lang="lang" :url="href" :autoplay="newsAutoplay" :single="largeText"></news-carousel>
-      <p v-else role="status">{{ loading ? t('Загрузка новостей…','Loading news…') : t('Здесь пока пусто. Загляните позже','Nothing here yet. Check back later') }}</p>
-    </div>

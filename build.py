@@ -32,7 +32,7 @@ def output_url(folder, lang):
     return prefix + folder + ".html"
 
 
-def render(markup, values, fragments, urls, page_dir):
+def render(markup, values, fragments, urls, template):
     def replace(match):
         directive = match[1]
         name, _, argument = directive.partition(" ")
@@ -41,11 +41,8 @@ def render(markup, values, fragments, urls, page_dir):
         if name == "include":
             return expand(read(fragments / argument)).rstrip()
         if name == "local":
-            for filename in (f"{argument}.{values['lang']}.html", f"{argument}.html"):
-                path = page_dir / filename
-                if path.is_file():
-                    return expand(read(path)).rstrip()
-            return ""
+            path = fragments / f"{template}-{argument}.html"
+            return expand(read(path)).rstrip() if path.exists() else ""
         return values[directive]
 
     def expand(text):
@@ -54,144 +51,120 @@ def render(markup, values, fragments, urls, page_dir):
     return expand(markup)
 
 
-def menu_links(menu, urls, lang, root, active=None, primary=False):
-    links = []
-    for key, translations in menu.items():
-        state = ' aria-current="page"' if key == active else ""
-        route = f' data-route="{key}"' if primary else ""
-        href = html.escape(root + urls[key])
-        label = html.escape(translations[lang])
-        links.append(f'        <a href="{href}"{route}{state}>{label}</a>')
-    return "\n".join(links)
+def translations(lang):
+    groups = load(SOURCE / "locales" / f"{lang}.json")
+    result = {}
+    for group, items in groups.items():
+        for key, value in items.items():
+            if not value.strip():
+                raise ValueError(f"Пустой перевод {lang}: {group}.{key}")
+            result[f"{group}.{key}"] = html.escape(value)
+    return result
 
 
-def tags(root, paths, pattern):
-    return "\n".join(pattern.format(root + path) for path in paths)
+def scripts(widgets):
+    names = ["config", "routes", "navigation", "accessibility", "api", "search", "cookies"]
+    if widgets:
+        names.append("content")
+        if "carousel" in widgets:
+            names.append("carousel")
+        if "news" in widgets:
+            names.append("calendar")
+        if widgets & {"news", "news-detail", "carousel", "student-news"}:
+            names.append("news")
+        if widgets & {"projects", "featured-projects", "project-detail"}:
+            names.append("projects")
+        if "programme-sections" in widgets:
+            names.append("tabs")
+        if "feedback" in widgets:
+            names.append("feedback")
+        if widgets & {"teachers", "teacher-detail", "student-news", "resources", "feedback"}:
+            names.append("students")
+        names.append("app")
+    paths = ["js/" + name + ".js" for name in names]
+    if widgets:
+        paths.insert(7, "vendor/vue.global.prod.js")
+    return paths
 
 
 def build(output):
-    layout = SOURCE / "marina/layout"
-    shared = SOURCE / "shared/templates"
-    shell = read(layout / "base.html")
-    menu = load(layout / "navigation.json")
-    text_labels = load(shared / "labels.json") | load(SOURCE / "vika/templates/labels.json")
-    layout_labels = load(layout / "labels.json")
-    contacts = load(layout / "contacts.json")
-    admissions = load(SOURCE / "ivan/data/admissions.json")
+    data = SOURCE / "data"
+    parts = SOURCE / "components"
+    pages = load(data / "pages.json")
+    menu = load(data / "navigation.json")
+    contacts = load(data / "contacts.json")
+    admissions = load(data / "admissions.json")
     admissions["total_places"] = admissions["applied_places"] + admissions["business_places"]
-    pages = {}
-    detail_routes = {}
-    for manifest in sorted(SOURCE.glob("*/pages/*/page.json")):
-        page = load(manifest)
-        page_id = page["id"]
-        if page_id in pages:
-            raise ValueError(f"Повторный идентификатор страницы {page_id}: {manifest}")
-        pages[page_id] = (page, manifest.parent)
-        if "detail" in page:
-            if page["detail"] in detail_routes:
-                raise ValueError(f"Повторный тип записи {page['detail']}: {manifest}")
-            detail_routes[page["detail"]] = page_id
-    urls = {
-        lang: {key: output_url(folder.name, lang) for key, (_, folder) in pages.items()}
-        for lang in LANGUAGES
-    }
-    for lang in LANGUAGES:
-        if len(set(urls[lang].values())) != len(pages):
-            raise ValueError(f"Повторяющийся адрес страницы для языка {lang}")
-
-    base_scripts = [
-        "assets/denis/js/config.js", "assets/shared/routes.js",
-        "assets/denis/js/navigation.js", "assets/vika/js/accessibility.js",
-    ]
-    feature_scripts = [
-        "assets/" + script.relative_to(SOURCE).as_posix()
-        for owner in ("denis", "ivan", "vika")
-        for script in sorted((SOURCE / owner / "js").glob("*.js"))
-        if "assets/" + script.relative_to(SOURCE).as_posix() not in base_scripts + ["assets/denis/js/api.js"]
-    ]
-    interactive_scripts = [
-        "assets/shared/vendor/vue.global.prod.js", "assets/shared/demo.js",
-        "assets/denis/js/api.js", "assets/shared/js/content.js",
-        *feature_scripts, "assets/shared/js/app.js",
-    ]
-    styles = [
-        "assets/marina/fonts/montserrat.css", "assets/marina/css/style.css",
-        "assets/denis/css/feature.css", "assets/vika/css/feature.css",
-        "assets/marina/css/responsive.css", "assets/denis/css/responsive.css",
-        "assets/vika/css/accessibility.css", "assets/denis/css/accessibility.css",
-    ]
-    styles += [
-        "assets/" + path.relative_to(SOURCE).as_posix()
-        for path in sorted(SOURCE.glob("*/css/pages.css"))
-    ]
-    render_pages = {}
-    for page_id, (page, folder) in pages.items():
-        for lang, other in (("ru", "en"), ("en", "ru")):
-            url = urls[lang][page_id]
+    shell = read(SOURCE / "layouts/base.html")
+    texts = {lang: translations(lang) for lang in LANGUAGES}
+    if texts["ru"].keys() != texts["en"].keys():
+        raise ValueError(texts["ru"].keys() ^ texts["en"].keys())
+    urls = {lang: {p["id"]: output_url(name, lang) for name, p in pages.items()} for lang in LANGUAGES}
+    if len(urls["ru"]) != len(pages):
+        raise ValueError("Повторный id страницы")
+    details = {p["detail"]: p["id"] for p in pages.values() if "detail" in p}
+    styles = ["fonts/montserrat.css", "css/variables.css", "css/style.css", "css/animations.css",
+              "css/responsive.css", "css/accessibility.css"]
+    demo = {file.stem: load(file) for file in sorted((data / "demo").glob("*.json"))}
+    demo["resources"] = []
+    index = {}
+    documents = {}
+    for lang, other in (("ru", "en"), ("en", "ru")):
+        index[lang] = []
+        for name, page in pages.items():
+            key = page["id"]
+            template = page.get("template", name)
+            url = urls[lang][key]
             root = "../" * url.count("/") or "./"
-            values = {
-                "page": html.escape(page_id), "lang": lang, "root": root,
-                "title": html.escape(page[lang]["title"]),
-                "description": html.escape(page[lang]["description"]),
-                "alternate_url": html.escape(root + urls[other][page_id]),
-                "alternate_lang": other,
-                "language_choice": (
-                    "<strong>RU</strong><span> / </span><span>EN</span>" if lang == "ru"
-                    else "<span>RU</span><span> / </span><strong>EN</strong>"
-                ),
-                "main_links": menu_links(menu, urls[lang], lang, root, page.get("section"), primary=True),
-                "footer_links": menu_links(menu, urls[lang], lang, root),
-                "detail_type": html.escape(page.get("detail", "")),
-            }
-            for prefix, data in (("contact", contacts), ("admissions", admissions)):
-                values.update({f"{prefix}.{key}": html.escape(str(value)) for key, value in data.items()})
-            for prefix, labels in (("layout", layout_labels), ("text", text_labels)):
-                values.update({f"{prefix}.{key}": html.escape(value[lang]) for key, value in labels.items()})
-            try:
-                content = render(read(folder / f"{lang}.html"), values, SOURCE, urls[lang], folder).rstrip()
-                widgets = WIDGET.findall(content)
-                widget_templates = []
-                if widgets:
-                    widget_templates.append(read(shared / "content-card.html").rstrip())
-                if "carousel" in widgets:
-                    widget_templates.append(read(SOURCE / "denis/templates/carousel-component.html").rstrip())
-                values.update(
-                    content=content,
-                    widget_templates="\n".join(widget_templates),
-                    noscript=f'<noscript>{values["text.noscript"]}</noscript>' if widgets else "",
-                    styles=tags(root, styles, '  <link rel="stylesheet" href="{}">'),
-                    scripts=tags(root, base_scripts + (interactive_scripts if widgets else []),
-                                 '  <script defer src="{}"></script>'),
-                )
-                document = render(shell, values, SOURCE, urls[lang], folder)
-            except (KeyError, FileNotFoundError) as error:
-                raise ValueError(f"{folder}/{lang}.html: {error}") from error
-            if TOKEN.search(document):
-                raise ValueError(f"Не раскрыт шаблон на странице {url}: {TOKEN.search(document)[0]}")
-            render_pages[url] = document
+            values = {}
+            for group, fields in (("contact", contacts), ("admissions", admissions)):
+                for field, value in fields.items():
+                    values[f"{group}.{field}"] = html.escape(str(value))
+            for token, text in texts[lang].items():
+                values[token] = TOKEN.sub(lambda match: values[match[1]], text)
 
-    datasets = {
-        "news": load(SOURCE / "denis/data/news.json"),
-        "projects": load(SOURCE / "ivan/data/projects.json"),
-        "teachers": [],
-        "resources": [],
-    }
-    routes = {"pages": urls, "details": detail_routes}
-    for owner in sorted(SOURCE.iterdir()):
-        for directory in ("js", "css", "vendor", "fonts", "images"):
-            assets = owner / directory
-            if not assets.is_dir():
-                continue
-            target = output / "assets"
-            if directory != "images":
-                target /= owner.name
-            shutil.copytree(assets, target / directory, dirs_exist_ok=True)
-    for url, document in render_pages.items():
+            links = []
+            for item in menu:
+                active = ' aria-current="page"' if item == page.get("section") else ""
+                links.append(f'<a href="{root}{urls[lang][item]}" data-route="{item}"{active}>{values["nav."+item]}</a>')
+            language = "<strong>RU</strong> / EN" if lang == "ru" else "RU / <strong>EN</strong>"
+            values.update(page=key, lang=lang, root=root, title=values[name+".title"],
+                          description=values[name+".description"], alternate_url=root+urls[other][key],
+                          alternate_lang=other, language_choice=language, main_links="\n".join(links),
+                          footer_links="\n".join(links), detail_type=page.get("detail", ""))
+            def fill(markup):
+                return render(markup, values, parts, urls[lang], template)
+
+            content = fill(read(SOURCE / "pages" / f"{template}.html"))
+            widgets = set(WIDGET.findall(content))
+            templates = fill(read(parts / "content-card.html")) if widgets else ""
+            if "carousel" in widgets:
+                templates += fill(read(parts / "carousel-component.html"))
+            values.update(content=content, widget_templates=templates,
+                          noscript=f'<noscript>{values["text.noscript"]}</noscript>' if widgets else "",
+                          styles="\n".join(f'<link rel="stylesheet" href="{root}assets/{path}">' for path in styles),
+                          scripts="\n".join(f'<script defer src="{root}assets/{path}"></script>' for path in scripts(widgets)))
+            documents[url] = fill(shell)
+            if TOKEN.search(documents[url]):
+                raise ValueError(f"Остался шаблон в {url}")
+            if not page.get("detail") and key not in {"404", "search", "program-years", "program-career"}:
+                plain = re.sub(r"<[^>]*>|{{.*?}}", " ", content, flags=re.S)
+                index[lang].append(dict(id=key, title=html.unescape(values["title"].split(" · ")[0]),
+                                        text=" ".join(html.unescape(plain).split())))
+
+    assets = output / "assets"
+    shutil.copytree(SOURCE / "assets", assets, dirs_exist_ok=True)
+    for folder in ("css", "js"):
+        shutil.copytree(SOURCE / folder, assets / folder, dirs_exist_ok=True)
+    payload = dict(routes=dict(pages=urls, details=details), department=contacts, demo=demo, index=index)
+    write(assets / "js/routes.js", "Object.assign(ISE, " + json.dumps(payload, ensure_ascii=False) + ");\n")
+    for url, document in documents.items():
         write(output / url, document)
-    write(output / "assets/shared/routes.js", f"ISE.routes = {json.dumps(routes, ensure_ascii=False)};\n" + f"ISE.department = {json.dumps(contacts, ensure_ascii=False)};\n")
-    write(output / "assets/shared/demo.js", f"ISE.demo = {json.dumps(datasets, ensure_ascii=False, indent=2)};\n")
+        for path in re.findall(r'(?<![:\w-])(?:href|src)="([^"]+)"', document):
+            if "assets/" in path and not path.startswith("http") and not (output / url).parent.joinpath(path).is_file():
+                raise ValueError(f"{url} → {path}")
     write(output / ".nojekyll", "")
-    print(f"Собрано страниц: {len(render_pages)}. Папка: {output}")
+    print(f"Собрано страниц: {len(documents)}. Папка: {output}")
 
 
 if __name__ == "__main__":

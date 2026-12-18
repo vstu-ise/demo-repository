@@ -1,0 +1,20 @@
+:root {
+  --white: #fff;
+  font: 100%/1.45 "Montserrat Variable", Arial, sans-serif;
+  color: #1b2a49;
+  background: #f2f4f8;
+  --canvas: #f2f4f8;
+  --card: #fff;
+  --ink: #1b2a49;
+  --muted: #52617d;
+  --line: #dce2ef;
+  --blue: #10069f;
+  --tint: #e9e8fa;
+  --footer: #1b2a49;
+  --on-accent: #fff;
+  --focus: #4636d7;
+  --gutter: clamp(16px, 5.5556vw, 80px);
+  --radius: 14px;
+  --button-shadow: 0 4px 14px rgb(27 42 73 / .22);
+  --speed: 120ms;
+}

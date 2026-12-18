@@ -1,0 +1,74 @@
+    <div class="blok gap-14">
+      <h1 class="tekst size-52 w-700 tight tone-ink titul adaptiv">[[students.students]]</h1>
+      <p class="tekst size-18 w-400 normal tone-muted">[[students.announcements_documents_and_learning_resources]]</p>
+    </div>
+    <section class="flow">
+      <h2>[[students.announcements]]</h2>
+    <div class="widget" data-widget="student-news" v-cloak>
+      [[include load-error.html]]
+          <div v-if="studentNews.length" class="content-grid">
+            <template v-if="fromApi">
+              <article class="card flow" v-for="item in studentNews" :key="item.id">
+                <h3>{{ item.title }}</h3><p>{{ item.body }}</p>
+              </article>
+            </template>
+            <content-card v-else v-for="item of studentNews" :key="item.id" type="news" :item="item" :lang="lang" :url="href"></content-card>
+          </div>
+          <p v-else role="status">{{ loading ? '[[ui.loading]]' : '[[ui.no_announcements_yet]]' }}</p>
+
+    </div>
+    </section>
+    <div class="blok gap-20">
+      <h2 class="tekst size-34 w-700 tight tone-ink zagolovok">[[students.learning_resources]]</h2>
+      <div class="blok gap-16">
+        <div class="blok ryad setka columns-3 gap-16">
+          <div class="blok fon surface-white karta ramka border-line gap-12 pad-card radius-14">
+            <h3 class="tekst size-21 w-700 normal tone-ink">[[students.student_portal]]</h3>
+            <a class="blok fon surface-blue pad-btn radius-8 ssylka knopka" href="https://eos2.vstu.ru/">
+              <p class="tekst size-14 w-700 normal tone-white">[[students.open_the_student_portal]]</p>
+            </a>
+          </div>
+          <div class="blok fon surface-white karta ramka border-line gap-12 pad-card radius-14">
+            <h3 class="tekst size-21 w-700 normal tone-ink">[[students.digital_learning_environment]]</h3>
+            <a class="blok fon surface-blue pad-btn radius-8 ssylka knopka" href="https://eos2.vstu.ru/">
+              <p class="tekst size-14 w-700 normal tone-white">[[students.open_the_learning_platform]]</p>
+            </a>
+          </div>
+          <div class="blok fon surface-white karta ramka border-line gap-12 pad-card radius-14">
+            <h3 class="tekst size-21 w-700 normal tone-ink">[[students.timetable]]</h3>
+            <a class="blok fon surface-blue pad-btn radius-8 ssylka knopka" href="https://www.vstu.ru/student/raspisaniya/">
+              <p class="tekst size-14 w-700 normal tone-white">[[students.open_the_timetable]]</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section class="flow">
+    <div class="widget" data-widget="resources" v-cloak>
+      <template v-if="content.resources.length">
+        <h2>[[students.documents]]</h2>
+          <div class="content-grid">
+            <article v-for="resource of content.resources" :key="resource.id" class="card flow">
+              <h3>{{ localized(resource.title) }}</h3>
+              <p v-if="resource.summary">{{ localized(resource.summary) }}</p>
+              <a v-if="resource.url" class="button" :href="resource.url">[[students.open_document]]</a>
+            </article>
+          </div>
+
+      </template>
+      <template v-else>
+        <div class="blok fon surface-white karta ramka border-line gap-12 pad-card radius-14">
+          <h3 class="tekst size-22 w-700 normal tone-ink">[[students.documents]]</h3>
+          <p class="tekst size-13 w-700 normal tone-muted">[[students.demo_placement_guide]]</p>
+          <p class="tekst size-16 w-400 normal tone-muted">[[students.the_file_will_be_added]]</p>
+        </div>
+      </template>
+    </div>
+    </section>
+    <div class="blok fon surface-white karta ramka border-line gap-12 pad-card radius-14">
+      <h3 class="tekst size-22 w-700 normal tone-ink">[[students.need_help]]</h3>
+      <p class="tekst size-16 w-400 normal tone-muted">[[students.email_contact_email_we_reply]]</p>
+      <a class="blok fon surface-tint pad-btn radius-8 ssylka knopka" href="mailto:[[contact.email]]">
+        <p class="tekst size-14 w-700 normal tone-blue">[[applicants.contact_the_department]]</p>
+      </a>
+    </div>

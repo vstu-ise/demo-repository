@@ -1,0 +1,28 @@
+    <div class="widget programme-sections" data-widget="programme-sections">
+    <div class="blok ryad gap-8 programme-tabs" role="tablist" aria-label="[[ui.tabs]]" @keydown="onTabKey">
+      <a class="blok fon pad-btn radius-8 ssylka knopka" href="#skills" id="programme-tab-skills" role="tab" data-section="skills" aria-controls="programme-panel" :aria-selected="section === 'skills'" :tabindex="section === 'skills' ? 0 : -1" @click.prevent="selectSection('skills')">
+        <p class="tekst size-14 w-700 normal">[[applied-informatics.what_you_will_learn]]</p>
+      </a>
+      <a class="blok fon pad-btn radius-8 ssylka knopka" href="#subjects" id="programme-tab-subjects" role="tab" data-section="subjects" aria-controls="programme-panel" :aria-selected="section === 'subjects'" :tabindex="section === 'subjects' ? 0 : -1" @click.prevent="selectSection('subjects')">
+        <p class="tekst size-14 w-700 normal">[[applied-informatics.subjects_by_year]]</p>
+      </a>
+      <a class="blok fon pad-btn radius-8 ssylka knopka" href="#careers" id="programme-tab-careers" role="tab" data-section="careers" aria-controls="programme-panel" :aria-selected="section === 'careers'" :tabindex="section === 'careers' ? 0 : -1" @click.prevent="selectSection('careers')">
+        <p class="tekst size-14 w-700 normal">[[applied-informatics.career_paths]]</p>
+      </a>
+    </div>
+      <div id="programme-panel" class="programme-panel" role="tabpanel"
+        :aria-labelledby="'programme-tab-' + displayedSection" tabindex="0">
+        <transition name="programme-fade" mode="out-in" @before-leave="lockHeight"
+          @enter="fitHeight" @after-enter="unlockHeight" @enter-cancelled="unlockHeight">
+          <div v-if="section === 'skills'" key="skills" class="programme-pane" data-section="skills">
+            [[local skills]]
+          </div>
+          <div v-else-if="section === 'subjects'" key="subjects" class="programme-pane" data-section="subjects">
+            [[local subjects]]
+          </div>
+          <div v-else-if="section === 'careers'" key="careers" class="programme-pane" data-section="careers">
+            [[local careers]]
+          </div>
+        </transition>
+      </div>
+    </div>

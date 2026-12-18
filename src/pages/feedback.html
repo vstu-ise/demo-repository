@@ -1,0 +1,20 @@
+    <div class="blok gap-14">
+      <h1 class="tekst size-52 w-700 tight tone-ink titul adaptiv">[[feedback.contact_us]]</h1>
+      <p class="tekst size-18 w-400 normal tone-muted">[[feedback.choose_a_topic_so_we]]</p>
+    </div>
+    <div class="widget" data-widget="feedback" v-cloak>
+      <div v-if="formStatus === 'sent'" class="card flow" role="status">
+        <h2>[[feedback.message_sent]]</h2>
+        <p>[[feedback.thank_you_we_received_your]]</p>
+      </div>
+      <form v-else class="card flow form" @submit.prevent="submitFeedback">
+        <label>[[feedback.name]]<input v-model.trim="feedback.name" autocomplete="name" required maxlength="120"></label>
+        <label>[[feedback.email]]<input v-model.trim="feedback.email" type="email" autocomplete="email" required maxlength="254"></label>
+        <label><span id="feedback-topic-label">[[feedback.topic]]</span><select v-model="feedback.topic" aria-labelledby="feedback-topic-label" required><option disabled value="">[[feedback.choose_a_topic]]</option><option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ localized(topic) }}</option></select></label>
+        <label>[[feedback.message]]<textarea v-model.trim="feedback.message" required rows="5" maxlength="4000"></textarea></label>
+        <label class="checkbox"><input type="checkbox" v-model="feedback.consent" required><a v-if="consentUrl" :href="consentUrl" target="_blank" rel="noopener">[[feedback.i_agree_to_the_processing]]</a><span v-else>[[feedback.i_agree_to_the_processing]]</span></label>
+        <p v-if="formStatus === 'failed'" role="alert">[[feedback.could_not_send_your_message]]</p>
+        <p v-if="formStatus === 'email'" role="status">[[feedback.your_email_app_was_opened]]</p>
+        <button class="button primary" :disabled="formStatus === 'sending'">{{ formStatus === 'sending' ? '[[ui.sending]]' : '[[ui.send]]' }}</button>
+      </form>
+    </div>

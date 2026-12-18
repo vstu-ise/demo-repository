@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="[[lang]]">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="[[description]]">
+  <title>[[title]]</title>
+  <link rel="icon" href="[[root]]assets/images/vstu-logo.png">
+[[styles]]
+[[scripts]]
+</head>
+<body data-page="[[page]]" data-root="[[root]]">
+<div id="app">
+  <a class="skip" href="#main">[[layout.skip]]</a>
+[[include accessibility.html]]
+[[include header.html]]
+
+  <main id="main" class="container main" tabindex="-1">
+[[content]]
+  </main>
+
+[[include cookie-banner.html]]
+[[include footer.html]]
+</div>
+[[widget_templates]]
+[[noscript]]
+</body>
+</html>
