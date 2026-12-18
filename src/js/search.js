@@ -5,7 +5,7 @@
   const input = box.querySelector('input');
   const list = box.querySelector('ul');
   const empty = box.querySelector('[role=status]');
-  const rows = [...ISE.index[lang]];
+  const rows = [];
   let timer;
   let loaded = false;
 
@@ -28,10 +28,17 @@
   async function loadMaterials() {
     if (loaded) return;
     loaded = true;
+    // Подгружаем индекс только при первом открытии. Работает и с file://.
+    const script = document.createElement('script');
+    script.src = ISE.navigation.root + 'assets/js/index-' + lang + '.js';
+    script.onload = () => { rows.unshift(...ISE.index); showResults(); };
+    script.onerror = () => { box.querySelector('[role=alert]').hidden = false; };
+    document.head.append(script);
     const types = { news: 'news', projects: 'project', teachers: 'teacher' };
     for (const [key, type] of Object.entries(types)) {
       try {
         const items = ISE.config.apiBase ? await ISE.api.getCollection(key) : ISE.demo[key];
+        if (items.partial) box.querySelector('[role=alert]').hidden = false;
         for (const item of items) {
           const local = value => value?.[lang] ?? value ?? '';
           rows.push({ id: type + ':' + item.id, title: local(item.title),
@@ -52,6 +59,9 @@
       showResults();
     }
   }
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === 'ArrowDown') showResults();
+  });
   toggle.onclick = () => setOpen(box.hidden);
   box.querySelector('button').onclick = () => { setOpen(false); toggle.focus(); };
   input.oninput = () => {
@@ -73,7 +83,9 @@
       options[(options.indexOf(event.target) + step + options.length) % options.length].focus();
     }
   });
-  if (document.body.dataset.page === 'search' || params.has('search')) {
+  if (document.body.dataset.page === 'search') {
+    location.replace(href('home') + '?search=1&q=' + encodeURIComponent(params.get('q') || ''));
+  } else if (params.has('search')) {
     input.value = params.get('q') || '';
     setOpen(true);
   }

@@ -122,7 +122,7 @@
     "ask_a_question": "Ask a question"
   },
   "programs": {
-    "title": "Программы · ISE Department",
+    "title": "Academic programmes · ISE Department",
     "description": "Department of Information Systems in Economics, VSTU",
     "academic_programmes": "Academic programmes",
     "undergraduate_study_at_the_vstu": "Undergraduate study at the VSTU ISE Department"
@@ -319,5 +319,33 @@
     "project_filter": "Project filter",
     "loading_projects": "Loading projects…",
     "no_projects_yet": "No projects yet"
+  },
+  "dynamic": {
+    "semester": "Semester",
+    "demo": "DEMO",
+    "read": "Read →",
+    "more": "Learn more →",
+    "view": "View project →",
+    "calendar": "Calendar",
+    "list": "List",
+    "all": "All",
+    "department": "ISE Department",
+    "bank": "Bank of Russia, Volgograd Region Branch",
+    "bank_project": "Department materials list the branch as the client for a financial literacy game and a labour market forecasting project.",
+    "phone2": "Extension",
+    "no_data": "No materials have been published yet.",
+    "partial": "Some materials are unavailable.",
+    "news": "News",
+    "events": "Events",
+    "contests": "Competitions",
+    "student-projects": "Student projects",
+    "software": "Application software",
+    "web": "Web",
+    "data": "Data analysis",
+    "mobile": "Mobile apps",
+    "admissions": "Admissions",
+    "study": "Study",
+    "partnerships": "Partnerships",
+    "other": "Other"
   }
 }

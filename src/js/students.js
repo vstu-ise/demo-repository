@@ -1,10 +1,9 @@
 (() => {
   const { computed } = Vue;
   Object.assign(ISE.widgets, {
-    teachers: { collections: ['teachers'] },
-    'teacher-detail': {
-      collections: ['teachers'],
-      setup: ({ detailFor }) => ({ detail: detailFor('teacher', 'teachers') }),
+    admission: {
+      collections: config => config.apiBase && ISE.navigation.lang === 'ru' ? ['admission'] : [],
+      setup: () => ({ enabled: Boolean(ISE.config.apiBase) && ISE.navigation.lang === 'ru' }),
     },
     'student-news': {
       collections: config => config.apiBase ? ['announcements'] : ['news'],
@@ -15,6 +14,5 @@
       }),
     },
     resources: { collections: config => config.enableResources ? ['resources'] : [] },
-    feedback: { setup: ({ lang, localized }) => ISE.useFeedback(lang, localized) },
   });
 })();

@@ -10,7 +10,7 @@
       <form v-else class="card flow form" @submit.prevent="submitFeedback">
         <label>[[feedback.name]]<input v-model.trim="feedback.name" autocomplete="name" required maxlength="120"></label>
         <label>[[feedback.email]]<input v-model.trim="feedback.email" type="email" autocomplete="email" required maxlength="254"></label>
-        <label><span id="feedback-topic-label">[[feedback.topic]]</span><select v-model="feedback.topic" aria-labelledby="feedback-topic-label" required><option disabled value="">[[feedback.choose_a_topic]]</option><option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ localized(topic) }}</option></select></label>
+        <label><span id="feedback-topic-label">[[feedback.topic]]</span><select v-model="feedback.topic" aria-labelledby="feedback-topic-label" required><option disabled value="">[[feedback.choose_a_topic]]</option><option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ topic.title }}</option></select></label>
         <label>[[feedback.message]]<textarea v-model.trim="feedback.message" required rows="5" maxlength="4000"></textarea></label>
         <label class="checkbox"><input type="checkbox" v-model="feedback.consent" required><a v-if="consentUrl" :href="consentUrl" target="_blank" rel="noopener">[[feedback.i_agree_to_the_processing]]</a><span v-else>[[feedback.i_agree_to_the_processing]]</span></label>
         <p v-if="formStatus === 'failed'" role="alert">[[feedback.could_not_send_your_message]]</p>

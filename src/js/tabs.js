@@ -4,7 +4,16 @@
   const legacy = { 'program-years': 'subjects', 'program-career': 'careers' };
 
   ISE.widgets['programme-sections'] = {
-    setup({ href, lang }) {
+    collections: config => config.apiBase && ISE.navigation.lang === 'ru' ? ['programs'] : [],
+    setup({ href, lang, content }) {
+      const program = Vue.computed(() => content.programs[0]);
+      const semesters = Vue.computed(() => {
+        const groups = {};
+        for (const course of program.value?.disciplines || []) {
+          (groups[course.semester] ||= []).push(course.title);
+        }
+        return groups;
+      });
       const language = document.querySelector('[data-language]');
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
       const previousRoute = legacy[document.body.dataset.page];
@@ -70,7 +79,7 @@
       }
 
       selectSection(initial);
-      return { section, displayedSection, selectSection, onTabKey, lockHeight, fitHeight, unlockHeight };
+      return { program, semesters, section, displayedSection, selectSection, onTabKey, lockHeight, fitHeight, unlockHeight };
     },
   };
 })();

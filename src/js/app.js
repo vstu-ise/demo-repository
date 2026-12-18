@@ -2,7 +2,6 @@
   const { createApp, reactive, computed, watch } = Vue;
   const { config, demo, translation, category, formatDate, ContentCard } = ISE;
   const { href, lang, params } = ISE.navigation;
-  const t = (ru, en) => lang === 'ru' ? ru : en;
   const localized = value => translation(value, lang);
   const paragraphs = value => {
     const text = localized(value);
@@ -12,30 +11,18 @@
   const collections = config.apiBase
     ? Object.fromEntries(Object.keys(demo).map(key => [key, []]))
     : demo;
-  const content = reactive({ announcements: [], ...collections });
+  const content = reactive({ programs: [], admission: [], announcements: [], ...collections });
   const requests = new Map();
   const status = reactive({});
 
   // Все блоки страницы используют один запрос к каждой коллекции.
   function load(key, retry = false) {
-    if (!config.apiBase || (requests.has(key) && (!retry || status[key] !== 'failed'))) return;
+    if (!config.apiBase || (requests.has(key) && (!retry || !['failed', 'partial'].includes(status[key])))) return;
     status[key] = 'loading';
     requests.set(key, ISE.api.getCollection(key).then(items => {
       content[key] = items;
-      status[key] = 'ready';
+      status[key] = items.partial ? 'partial' : 'ready';
     }).catch(() => { status[key] = 'failed'; }));
-  }
-
-  const categoryFilter = params.get('category');
-  for (const nav of document.querySelectorAll('nav[data-filters]')) {
-    const links = [...nav.querySelectorAll('a')];
-    const selected = links.find(a => new URL(a.href).searchParams.get('category') === categoryFilter);
-    if (!selected) continue;
-    for (const link of links) {
-      link.classList.toggle('primary', link === selected);
-      if (link === selected) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-    }
   }
 
   function detailFor(type, collection) {
@@ -45,7 +32,7 @@
       return item ? { type, item: { ...item, image: ISE.api.webLink(item.image) } } : null;
     });
     watch(detail, value => {
-      if (value) document.title = localized(value.item.title) + ' · ' + t('Кафедра ИСЭ', 'ISE Department');
+      if (value) document.title = localized(value.item.title) + ' · ' + ISE.labels.department;
     }, { immediate: true });
     return detail;
   }
@@ -62,10 +49,11 @@
       components: { ContentCard, ...widget.components },
       setup() {
         const context = {
-          t, localized, paragraphs, category, formatDate, content, href, lang, params,
-          categoryFilter, detailFor,
+          localized, paragraphs, category, formatDate, content, href, lang, params,
+          detailFor,
           refresh: () => keys.forEach(key => load(key, true)),
           loading: computed(() => keys.some(key => status[key] === 'loading')),
+          partial: computed(() => keys.some(key => status[key] === 'partial')),
           loadError: computed(() => keys.some(key => status[key] === 'failed')),
         };
         return { ...context, ...widget.setup?.(context) };

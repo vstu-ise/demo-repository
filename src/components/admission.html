@@ -1,0 +1,9 @@
+<section class="flow" data-widget="admission" v-cloak v-show="enabled">
+  [[include load-error.html]]
+  <p v-if="loading" role="status">[[ui.loading]]</p>
+  <article v-for="(item, index) in content.admission" :key="index" class="card flow">
+    <h3>{{ item.title }}</h3>
+    <p>{{ item.content || item.description }}</p>
+    <a v-if="item.url" class="button" :href="item.url">{{ item.title }} ↗</a>
+  </article>
+</section>

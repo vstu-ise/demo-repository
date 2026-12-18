@@ -14,6 +14,9 @@
   --on-accent: #fff;
   --focus: #4636d7;
   --gutter: clamp(16px, 5.5556vw, 80px);
+  --small-radius: 8px;
+  --card-padding: 24px;
+  --button-padding: 13px 18px;
   --radius: 14px;
   --button-shadow: 0 4px 14px rgb(27 42 73 / .22);
   --speed: 120ms;

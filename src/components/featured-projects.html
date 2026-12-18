@@ -3,4 +3,5 @@
       <div v-if="featuredProjects.length" class="content-grid related-grid">
         <content-card v-for="item of featuredProjects" :key="item.id" type="project" :item="item" :lang="lang" :url="href"></content-card>
       </div>
+      <p v-else-if="!loadError" role="status">{{ loading ? '[[ui.loading]]' : '[[dynamic.no_data]]' }}</p>
     </div>

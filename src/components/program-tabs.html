@@ -1,4 +1,6 @@
     <div class="widget programme-sections" data-widget="programme-sections">
+    [[include load-error.html]]
+    <p v-if="loading" role="status">[[ui.loading]]</p>
     <div class="blok ryad gap-8 programme-tabs" role="tablist" aria-label="[[ui.tabs]]" @keydown="onTabKey">
       <a class="blok fon pad-btn radius-8 ssylka knopka" href="#skills" id="programme-tab-skills" role="tab" data-section="skills" aria-controls="programme-panel" :aria-selected="section === 'skills'" :tabindex="section === 'skills' ? 0 : -1" @click.prevent="selectSection('skills')">
         <p class="tekst size-14 w-700 normal">[[applied-informatics.what_you_will_learn]]</p>
@@ -15,13 +17,16 @@
         <transition name="programme-fade" mode="out-in" @before-leave="lockHeight"
           @enter="fitHeight" @after-enter="unlockHeight" @enter-cancelled="unlockHeight">
           <div v-if="section === 'skills'" key="skills" class="programme-pane" data-section="skills">
-            [[local skills]]
+            <div v-if="program?.competences?.length" class="card flow"><p v-for="item in program.competences" :key="item.id">{{ item.description }}</p></div>
+            <div v-else>[[local skills]]</div>
           </div>
           <div v-else-if="section === 'subjects'" key="subjects" class="programme-pane" data-section="subjects">
-            [[local subjects]]
+            <div v-if="program?.disciplines?.length" class="card flow"><div v-for="(names, number) in semesters" :key="number"><h3>[[dynamic.semester]] {{ number }}</h3><p>{{ names.join(", ") }}</p></div></div>
+            <div v-else>[[local subjects]]</div>
           </div>
           <div v-else-if="section === 'careers'" key="careers" class="programme-pane" data-section="careers">
-            [[local careers]]
+            <div v-if="program?.career_prospects" class="card flow"><p>{{ program.career_prospects }}</p></div>
+            <div v-else>[[local careers]]</div>
           </div>
         </transition>
       </div>

@@ -61,7 +61,7 @@
   if (languageLink) {
     const other = new URL(languageLink.href);
     for (const [key, value] of params) {
-      if (['id', 'category', 'q', 'topic', 'search'].includes(key)) other.searchParams.set(key, value);
+      if (['id', 'category', 'q', 'topic', 'search', 'view'].includes(key)) other.searchParams.set(key, value);
     }
     languageLink.href = other.href;
   }

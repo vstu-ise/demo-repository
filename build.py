@@ -3,6 +3,7 @@ import html
 import json
 import re
 import shutil
+from urllib.parse import urlsplit
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -62,8 +63,8 @@ def translations(lang):
     return result
 
 
-def scripts(widgets):
-    names = ["config", "routes", "navigation", "accessibility", "api", "search", "cookies"]
+def scripts(widgets, lang):
+    names = ["config", f"routes-{lang}", "navigation", "accessibility", "api", "search", "cookies"]
     if widgets:
         names.append("content")
         if "carousel" in widgets:
@@ -78,7 +79,9 @@ def scripts(widgets):
             names.append("tabs")
         if "feedback" in widgets:
             names.append("feedback")
-        if widgets & {"teachers", "teacher-detail", "student-news", "resources", "feedback"}:
+        if widgets & {"teachers", "teacher-detail"}:
+            names.append("teachers")
+        if widgets & {"admission", "student-news", "resources"}:
             names.append("students")
         names.append("app")
     paths = ["js/" + name + ".js" for name in names]
@@ -103,8 +106,11 @@ def build(output):
     if len(urls["ru"]) != len(pages):
         raise ValueError("Повторный id страницы")
     details = {p["detail"]: p["id"] for p in pages.values() if "detail" in p}
-    styles = ["fonts/montserrat.css", "css/variables.css", "css/style.css", "css/animations.css",
-              "css/responsive.css", "css/accessibility.css"]
+    # Сохраняем порядок каскада и отдаём браузеру один файл стилей.
+    styles = ["variables", "style", "animations", "responsive", "accessibility"]
+    css = read(SOURCE / "assets/fonts/montserrat.css").replace("url(./", "url(../fonts/")
+    for name in styles:
+        css += "\n" + read(SOURCE / "css" / f"{name}.css")
     demo = {file.stem: load(file) for file in sorted((data / "demo").glob("*.json"))}
     demo["resources"] = []
     index = {}
@@ -128,6 +134,7 @@ def build(output):
                 active = ' aria-current="page"' if item == page.get("section") else ""
                 links.append(f'<a href="{root}{urls[lang][item]}" data-route="{item}"{active}>{values["nav."+item]}</a>')
             language = "<strong>RU</strong> / EN" if lang == "ru" else "RU / <strong>EN</strong>"
+            values["alphabet"] = "cyrillic" if lang == "ru" else "latin"
             values.update(page=key, lang=lang, root=root, title=values[name+".title"],
                           description=values[name+".description"], alternate_url=root+urls[other][key],
                           alternate_lang=other, language_choice=language, main_links="\n".join(links),
@@ -142,8 +149,8 @@ def build(output):
                 templates += fill(read(parts / "carousel-component.html"))
             values.update(content=content, widget_templates=templates,
                           noscript=f'<noscript>{values["text.noscript"]}</noscript>' if widgets else "",
-                          styles="\n".join(f'<link rel="stylesheet" href="{root}assets/{path}">' for path in styles),
-                          scripts="\n".join(f'<script defer src="{root}assets/{path}"></script>' for path in scripts(widgets)))
+                          styles=f'<link rel="stylesheet" href="{root}assets/css/site.css">',
+                          scripts="\n".join(f'<script defer fetchpriority="low" src="{root}assets/{path}"></script>' for path in scripts(widgets, lang)))
             documents[url] = fill(shell)
             if TOKEN.search(documents[url]):
                 raise ValueError(f"Остался шаблон в {url}")
@@ -154,14 +161,21 @@ def build(output):
 
     assets = output / "assets"
     shutil.copytree(SOURCE / "assets", assets, dirs_exist_ok=True)
-    for folder in ("css", "js"):
-        shutil.copytree(SOURCE / folder, assets / folder, dirs_exist_ok=True)
-    payload = dict(routes=dict(pages=urls, details=details), department=contacts, demo=demo, index=index)
-    write(assets / "js/routes.js", "Object.assign(ISE, " + json.dumps(payload, ensure_ascii=False) + ");\n")
+    write(assets / "css/site.css", css)
+    shutil.copytree(SOURCE / "js", assets / "js", dirs_exist_ok=True)
+    for lang in LANGUAGES:
+        labels = load(SOURCE / "locales" / f"{lang}.json")["dynamic"]
+        payload = dict(labels=labels, routes=dict(pages=urls, details=details), department=contacts, demo=demo)
+        write(assets / f"js/routes-{lang}.js", "Object.assign(ISE, " + json.dumps(payload, ensure_ascii=False) + ");")
+        write(assets / f"js/index-{lang}.js", "ISE.index = " + json.dumps(index[lang], ensure_ascii=False) + ";")
     for url, document in documents.items():
         write(output / url, document)
+    for url, document in documents.items():
         for path in re.findall(r'(?<![:\w-])(?:href|src)="([^"]+)"', document):
-            if "assets/" in path and not path.startswith("http") and not (output / url).parent.joinpath(path).is_file():
+            link = urlsplit(path)
+            if link.scheme or link.netloc or not link.path:
+                continue
+            if not (output / url).parent.joinpath(link.path).is_file():
                 raise ValueError(f"{url} → {path}")
     write(output / ".nojekyll", "")
     print(f"Собрано страниц: {len(documents)}. Папка: {output}")

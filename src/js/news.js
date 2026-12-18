@@ -1,18 +1,12 @@
 (() => {
   const { computed, reactive, ref, onBeforeUnmount } = Vue;
-  Object.assign(ISE.categories, {
-    news: { ru: 'Новости', en: 'News' },
-    events: { ru: 'Мероприятия', en: 'Events' },
-    contests: { ru: 'Конкурсы', en: 'Competitions' },
-    'student-projects': { ru: 'Студенческие проекты', en: 'Student projects' },
-  });
   const sortNews = items => [...items].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   ISE.sortNews = sortNews;
 
   Object.assign(ISE.widgets, {
     news: {
       collections: ['news'],
-      setup({ content, href, lang, t, category }) {
+      setup({ content, href, lang, category }) {
         const filters = ['', 'news', 'events', 'contests', 'student-projects'];
         const views = ['list', 'calendar'];
         const languageLink = document.querySelector('[data-language]');
@@ -114,9 +108,9 @@
           ...calendar,
           filters, selected, views, view, linkForView, selectFilter, selectView, onFilterKey,
           linkFor: key => linkForView('list', key),
-          viewLabel: mode => mode === 'calendar' ? t('Календарь', 'Calendar') : t('Список', 'List'),
+          viewLabel: mode => mode === 'calendar' ? ISE.labels.calendar : ISE.labels.list,
           lockResults, resizeResults, releaseResults,
-          filterLabel: key => key ? category(key, lang) : t('Все', 'All'),
+          filterLabel: key => key ? category(key, lang) : ISE.labels.all,
           filteredNews: computed(() => sortNews(content.news)
             .filter(item => !selected.value || item.category === selected.value)),
         };

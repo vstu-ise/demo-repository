@@ -23,7 +23,6 @@
         viewportWidth.value = window.innerWidth;
         finishStep();
       }
-      const label = (ru, en) => props.lang === 'ru' ? ru : en;
       function step(delta, automatic = false) {
         if (props.items.length < 2) return;
         if (direction.value) {
@@ -84,7 +83,7 @@
         direction.value = 0;
         queuedDirection = 0;
       });
-      return { track, visibleCount, bufferIndex, hover, focus, edge, trackPointer, start, direction, announcement, label, step, finishStep, touchStart, touchEnd };
+      return { track, visibleCount, bufferIndex, hover, focus, edge, trackPointer, start, direction, announcement, step, finishStep, touchStart, touchEnd };
     },
   });
   ISE.NewsCarousel = NewsCarousel;

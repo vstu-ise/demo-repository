@@ -5,7 +5,7 @@
     if (typeof image !== 'string' || !image.trim()) return '';
     if (/^assets\/images\/[\w.-]+$/.test(image)) return root + image;
     try {
-      const url = new URL(image, location.href);
+      const url = new URL(image, new URL(config.apiBase || location.href, location.href));
       return /^(https?:)$/.test(url.protocol) ? url.href : '';
     } catch { return ''; }
   };
@@ -33,13 +33,14 @@
       visited.add(url);
       const data = await request(url);
       rows.push(...(Array.isArray(data) ? data : data.results));
-      url = data.next;
+      url = data.next && new URL(data.next, new URL(url, location.href)).href;
     }
     return rows;
   }
 
   function normalize(key, row) {
-    const id = (key === 'events' ? 'event-' : '') + (row.slug || row.id);
+    const prefix = { events: 'event-', documents: 'doc-' }[key] || '';
+    const id = prefix + (row.slug || row.id);
     const date = row.starts_at && new Date(row.starts_at);
     const zone = { timeZone: 'Europe/Volgograd' };
     return {
@@ -61,20 +62,36 @@
     const target = ISE.navigation.params.get('id');
     const page = document.body.dataset.page;
     const detail = { news: 'article', events: 'article', teachers: 'teacher', projects: 'project' };
-    const index = list.findIndex(row => normalize(key, row).id === target);
+    const index = list.findIndex(row => normalize(key, row).id === target || String(row.id) === target);
     if (detail[key] === page && index >= 0) {
       const slug = encodeURIComponent(list[index].slug);
       list[index] = await request(apiUrl('/' + paths[key] + slug + '/'));
     }
-    return list.map(row => normalize(key, row));
+    const items = list.map(row => normalize(key, row));
+    if (detail[key] === page && index >= 0) items[index].id = target;
+    return items;
   }
 
   async function getCollection(key) {
+    if (key === 'admission') {
+      const data = await request(apiUrl('/' + paths.admission));
+      return [...data.sections, ...data.resources.map(item => ({ ...item, url: webLink(item.url) }))];
+    }
+    if (key === 'programs') {
+      const programs = await records(key);
+      const code = document.querySelector('[data-code]').dataset.code;
+      const matches = programs.filter(row => row.code === code);
+      // Без профиля и года в списке нельзя произвольно выбирать один из нескольких планов.
+      if (matches.length !== 1) return [];
+      return [await request(apiUrl('/' + paths.programs + encodeURIComponent(matches[0].slug) + '/'))];
+    }
     const other = { news: 'events', resources: 'documents' }[key];
     if (!other) return collection(key);
     const results = await Promise.allSettled([collection(key), collection(other)]);
     if (results.every(r => r.status === 'rejected')) throw results[0].reason;
-    return results.flatMap(r => r.value || []);
+    const items = results.flatMap(r => r.value || []);
+    if (results.some(r => r.status === 'rejected')) items.partial = true;
+    return items;
   }
   async function sendFeedback(values) {
     const response = await fetch(apiUrl(config.feedbackPath), {

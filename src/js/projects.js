@@ -1,15 +1,9 @@
 (() => {
   const { computed, onBeforeUnmount, ref } = Vue;
-  Object.assign(ISE.categories, {
-    software: { ru: 'Прикладное ПО', en: 'Application software' },
-    web: { ru: 'Веб', en: 'Web' },
-    data: { ru: 'Анализ данных', en: 'Data analysis' },
-    mobile: { ru: 'Мобильные приложения', en: 'Mobile apps' },
-  });
   Object.assign(ISE.widgets, {
     projects: {
       collections: ['projects'],
-      setup({ content, href, lang, t, category }) {
+      setup({ content, href, lang, category }) {
         const filters = ['', 'web', 'mobile', 'data', 'software'];
         const readFilter = () => new URLSearchParams(location.search).get('category') || '';
         const selected = ref(readFilter());
@@ -82,7 +76,7 @@
         onBeforeUnmount(() => window.removeEventListener('popstate', onHistoryChange));
         return {
           filters, selected, linkFor, selectFilter, onFilterKey, lockResults, resizeResults, releaseResults,
-          filterLabel: key => key ? category(key, lang) : t('Все', 'All'),
+          filterLabel: key => key ? category(key, lang) : ISE.labels.all,
           filteredProjects: computed(() => content.projects.filter(item => !selected.value || item.category === selected.value)),
         };
       },
