@@ -23,6 +23,14 @@ jobs:
           python-version: '3.12'
       - name: Собрать сайт
         run: python build.py
+      - name: Проверить синтаксис JavaScript и старые адреса
+        run: |
+          for file in dist/assets/js/*.js; do node --check "$file"; done
+          for prefix in pages pages/en; do
+            for name in search applied-informatics-careers applied-informatics-subjects calendar 404; do
+              test -s "dist/$prefix/$name.html"
+            done
+          done
       - name: Сохранить готовый сайт
         uses: actions/upload-artifact@v4
         with:

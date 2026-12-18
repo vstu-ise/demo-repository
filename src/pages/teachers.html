@@ -1,0 +1,11 @@
+    <div class="blok gap-14">
+      <h1 class="tekst size-52 w-700 tight tone-ink titul adaptiv">[[teachers.faculty]]</h1>
+      <p class="tekst size-18 w-400 normal tone-muted">[[teachers.subjects_and_professional_interests]]</p>
+    </div>
+    <div class="widget" data-widget="teachers" v-cloak>
+      [[include load-error.html]]
+      <div v-if="content.teachers.length" class="content-grid faculty-grid">
+        <content-card v-for="item of content.teachers" :key="item.id" type="teacher" :item="item" :lang="lang" :url="href"></content-card>
+      </div>
+      <p v-else role="status">{{ loading ? '[[ui.loading]]' : '[[ui.no_profiles_published_yet]]' }}</p>
+    </div>

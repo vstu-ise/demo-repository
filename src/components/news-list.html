@@ -1,0 +1,36 @@
+    <div class="widget news-list" data-widget="news" v-cloak>
+      <nav class="blok ryad gap-10" :aria-label="'[[ui.news_view]]'" @keydown="onFilterKey">
+        <a v-for="mode in views" :key="mode"
+          class="blok fon pad-btn radius-8 ssylka knopka"
+          :class="view === mode ? 'surface-blue' : 'surface-tint'"
+          :href="linkForView(mode)" :aria-current="view === mode ? 'true' : null"
+          aria-controls="news-results" @click="selectView($event, mode)">
+          <p class="tekst size-14 w-700 normal"
+            :class="view === mode ? 'tone-white' : 'tone-blue'">{{ viewLabel(mode) }}</p>
+        </a>
+      </nav>
+      <nav v-if="view === 'list'" class="actions" :aria-label="'[[ui.news_filter]]'" @keydown="onFilterKey">
+        <a v-for="key in filters" :key="key" class="button" :class="{ primary: selected === key }"
+          :href="linkFor(key)" :aria-current="selected === key ? 'true' : null"
+          aria-controls="news-results" @click="selectFilter($event, key)">{{ filterLabel(key) }}</a>
+      </nav>
+      [[include load-error.html]]
+      <div id="news-results" class="flow news-results" aria-live="polite" :aria-busy="loading">
+        <transition name="news-results" mode="out-in" @before-leave="lockResults"
+          @enter="resizeResults" @after-enter="releaseResults" @enter-cancelled="releaseResults">
+          <div v-if="view === 'calendar'" key="calendar" class="news-results-content flow" data-news-view="calendar">
+            [[include news-calendar.html]]
+          </div>
+          <div v-else :key="'list:' + selected" class="news-results-content" data-news-view="list">
+            <p v-if="loading && !filteredNews.length" role="status">{{ '[[ui.loading_news]]' }}</p>
+            <div v-else-if="filteredNews.length" class="content-grid">
+              <content-card v-for="item in filteredNews" :key="item.id" type="news" :item="item" :lang="lang" :url="href"></content-card>
+            </div>
+            <div v-else class="card flow">
+              <h2>{{ '[[ui.nothing_here_yet_check_back_later_label]]' }}</h2>
+              <a class="button" :href="linkForView('calendar')" @click="selectView($event, 'calendar')">{{ '[[ui.events_calendar]]' }}</a>
+            </div>
+          </div>
+        </transition>
+      </div>
+    </div>

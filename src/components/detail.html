@@ -1,0 +1,23 @@
+    <div class="widget" data-widget="[[detail_type]]-detail" v-cloak>
+      [[include load-error.html]]
+      <template v-if="detail">
+        <article class="flow">
+          <div class="page-intro flow">
+            <h1>{{ localized(detail.item.title) }}</h1>
+            [[local detail-meta]]
+          </div>
+          <div class="card flow detail-card">
+            <img v-if="detail.item.image" :class="{ portrait: detail.type === 'teacher' }" :src="detail.item.image" :alt="localized(detail.item.imageAlt || detail.item.title)" decoding="async">
+            [[local detail-before]]
+            <p v-if="detail.item.summary">{{ localized(detail.item.summary) }}</p>
+            <p v-for="paragraph in paragraphs(detail.item.body)" :key="paragraph">{{ paragraph }}</p>
+            [[local detail-after]]
+          </div>
+        </article>
+        [[local detail-related]]
+      </template>
+      <p v-else-if="loading" role="status">[[text.loading_detail]]</p>
+      <template v-else-if="!loadError">
+[[include not-found.html]]
+      </template>
+    </div>

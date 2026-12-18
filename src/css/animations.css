@@ -1,0 +1,20 @@
+.project-list-fade-enter-active, .project-list-fade-leave-active,
+.programme-fade-enter-active, .programme-fade-leave-active,
+.news-results-enter-active, .news-results-leave-active {
+  transition: opacity var(--speed) ease, transform var(--speed) ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-list-fade-enter-from, .project-list-fade-leave-to,
+  .programme-fade-enter-from, .programme-fade-leave-to,
+  .news-results-enter-from, .news-results-leave-to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  .poisk { transition: opacity .16s, transform .16s, display .16s allow-discrete; }
+  .poisk[hidden] { opacity: 0; transform: translateY(-4px); }
+  @starting-style { .poisk { opacity: 0; transform: translateY(-4px); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}

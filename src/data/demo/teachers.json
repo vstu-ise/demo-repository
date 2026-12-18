@@ -1,0 +1,42 @@
+[
+  {
+    "id": "teacher",
+    "title": {
+      "ru": "Скитер Наталья Николаевна",
+      "en": "Natalia Skiter"
+    },
+    "demo": false,
+    "position": {
+      "ru": "Руководитель кафедры",
+      "en": "Head of Department"
+    },
+    "subjects": {
+      "ru": "Уточняются",
+      "en": "To be confirmed"
+    },
+    "interests": {
+      "ru": "Уточняются",
+      "en": "To be confirmed"
+    }
+  },
+  {
+    "id": "teacher-demo",
+    "title": {
+      "ru": "Алексей Иванов",
+      "en": "Alexey Ivanov"
+    },
+    "demo": true,
+    "position": {
+      "ru": "Преподаватель",
+      "en": "Lecturer"
+    },
+    "subjects": {
+      "ru": "Базы данных",
+      "en": "Databases"
+    },
+    "interests": {
+      "ru": "Анализ данных",
+      "en": "Data analysis"
+    }
+  }
+]

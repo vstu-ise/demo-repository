@@ -1,0 +1,25 @@
+<h2>{{ '[[ui.events_calendar]]' }}</h2>
+      <section class="card flow">
+        <div class="calendar-controls">
+          <button class="button" @click="shiftMonth(-1)" :aria-label="'[[ui.previous_month]]'">←</button>
+          <h2 aria-live="polite">{{ monthLabel }}</h2>
+          <button class="button" @click="shiftMonth(1)" :aria-label="'[[ui.next_month]]'">→</button>
+        </div>
+        <div class="calendar-days">
+          <span v-for="day of weekdays" :key="day" class="calendar-weekday" aria-hidden="true">{{ day }}</span>
+          <span v-for="offset of firstWeekday" :key="'spacer'+offset" class="calendar-spacer" aria-hidden="true"></span>
+          <button v-for="day of days" :key="day" type="button" :aria-current="selectedDay === day ? 'date' : undefined" :aria-label="dateLabel(day)" @click="selectedDay = day">{{ day }}<span v-if="eventDays.has(day)" aria-hidden="true"> •</span></button>
+        </div>
+      </section>
+      <section class="flow" aria-live="polite">
+        <h2>{{ dateLabel(selectedDay) }}</h2>
+        <div v-if="dayEvents.length" class="content-grid">
+          <article v-for="event in dayEvents" :key="event.id" class="card flow">
+            <p>{{ event.time }}<template v-if="event.demo"> · {{ '[[ui.demo_event]]' }}</template></p>
+            <h3>{{ localized(event.title) }}</h3>
+            <p>{{ localized(event.venue) }}</p>
+            <a class="button" :href="href('news:' + event.id)">{{ '[[ui.learn_more]]' }}</a>
+          </article>
+        </div>
+        <p v-else class="card">{{ '[[ui.no_events]]' }}</p>
+      </section>
