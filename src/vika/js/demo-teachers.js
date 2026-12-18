@@ -1,7 +1,7 @@
 (() => {
   const bilingual = (ru, en) => ({ ru, en });
   const sources = [
-    ['teacher', 'Скитер Наталья Николаевна', 'Natalia Skiter', false],
+    ['teacher', 'Скитер Наталья Николаевна', 'Skiter Natalia Nikolaevna', false],
     ['teacher-demo', 'Алексей Иванов', 'Alexey Ivanov', true],
   ];
   const teachers = sources.map(([id, ru, en, demo]) => ({
