@@ -11,10 +11,16 @@
     transform: translateY(4px);
   }
   .poisk { transition: opacity .16s, transform .16s, display .16s allow-discrete; }
-  .poisk[hidden] { opacity: 0; transform: translateY(-4px); }
-  @starting-style { .poisk { opacity: 0; transform: translateY(-4px); } }
+  .poisk[hidden] { opacity: 0; transform: translateX(12px); }
+  @starting-style { .poisk { opacity: 0; transform: translateX(12px); } }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .fold { interpolate-size: allow-keywords; }
+  .fold::details-content { overflow: hidden; height: 0; transition: height .2s, content-visibility .2s allow-discrete; }
+  .fold[open]::details-content { height: auto; }
 }

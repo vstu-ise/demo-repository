@@ -6,7 +6,6 @@
   const list = box.querySelector('ul');
   const empty = box.querySelector('[role=status]');
   const rows = [];
-  let timer;
   let loaded = false;
 
   function showResults() {
@@ -64,10 +63,7 @@
   });
   toggle.onclick = () => setOpen(box.hidden);
   box.querySelector('button').onclick = () => { setOpen(false); toggle.focus(); };
-  input.oninput = () => {
-    clearTimeout(timer);
-    timer = setTimeout(showResults, 180);
-  };
+  input.oninput = showResults;
   document.addEventListener('click', event => {
     if (!box.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
   });

@@ -1,6 +1,14 @@
     <div class="widget programme-sections" data-widget="programme-sections">
     [[include load-error.html]]
     <p v-if="loading" role="status">[[ui.loading]]</p>
+    <header v-if="custom" class="flow">
+      <h1>{{ program?.title || '[[program-detail.title]]' }}</h1>
+      <template v-if="program">
+        <p>{{ [program.code, program.degree_display, program.study_form, program.duration].filter(Boolean).join(' · ') }}</p>
+        <p>{{ program.description }}</p>
+      </template>
+      <p v-else-if="!loading && !loadError">[[dynamic.no_data]]</p>
+    </header>
     <div class="blok ryad gap-8 programme-tabs" role="tablist" aria-label="[[ui.tabs]]" @keydown="onTabKey">
       <a class="blok fon pad-btn radius-8 ssylka knopka" href="#skills" id="programme-tab-skills" role="tab" data-section="skills" aria-controls="programme-panel" :aria-selected="section === 'skills'" :tabindex="section === 'skills' ? 0 : -1" @click.prevent="selectSection('skills')">
         <p class="tekst size-14 w-700 normal">[[applied-informatics.what_you_will_learn]]</p>
@@ -18,14 +26,22 @@
           @enter="fitHeight" @after-enter="unlockHeight" @enter-cancelled="unlockHeight">
           <div v-if="section === 'skills'" key="skills" class="programme-pane" data-section="skills">
             <div v-if="program?.competences?.length" class="card flow"><p v-for="item in program.competences" :key="item.id">{{ item.description }}</p></div>
+            <p v-else-if="custom">[[dynamic.no_data]]</p>
             <div v-else>[[local skills]]</div>
           </div>
           <div v-else-if="section === 'subjects'" key="subjects" class="programme-pane" data-section="subjects">
-            <div v-if="program?.disciplines?.length" class="card flow"><div v-for="(names, number) in semesters" :key="number"><h3>[[dynamic.semester]] {{ number }}</h3><p>{{ names.join(", ") }}</p></div></div>
+            <div v-if="program?.disciplines?.length" class="blok ryad setka columns-2 gap-16">
+              <div v-for="(names, number) in years" :key="number" class="card flow">
+                <h3>[[ui.year]] {{ number }}</h3>
+                <p>{{ Array.from(names).join(", ") }}</p>
+              </div>
+            </div>
+            <p v-else-if="custom">[[dynamic.no_data]]</p>
             <div v-else>[[local subjects]]</div>
           </div>
           <div v-else-if="section === 'careers'" key="careers" class="programme-pane" data-section="careers">
             <div v-if="program?.career_prospects" class="card flow"><p>{{ program.career_prospects }}</p></div>
+            <p v-else-if="custom">[[dynamic.no_data]]</p>
             <div v-else>[[local careers]]</div>
           </div>
         </transition>

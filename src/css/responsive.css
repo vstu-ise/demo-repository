@@ -10,8 +10,7 @@
   .utility { font-size: .8125rem; padding-inline: 5px; }
   .brand { font-size: .95rem; gap: 5px; }
   .brand img { width: 42px; flex-basis: 42px; }
-  .access-toggle { display: none; }
-  .menu-toggle, .mobile-access { display: inline-flex; }
+  .menu-toggle { display: inline-flex; }
   .primary-nav:not(.open) { display: none; }
   .primary-nav { flex-direction: column; align-items: flex-start; gap: 3px; }
   .primary-nav a { font-size: 1rem; }
@@ -28,7 +27,7 @@
     transform: scale(1.035);
     box-shadow: 0 4px 12px rgb(27 42 73 / .16);
   }
-  :where(.utility, .primary-nav a):hover { background-color: var(--tint); }
+  :where(.utility, .primary-nav a):hover { filter: brightness(.88); background-color: var(--tint); }
   :where(.brand, .podval a, .card-title a, .result-card, .ssylka:not(.knopka)):hover {
     filter: brightness(.83);
   }
@@ -60,4 +59,27 @@
 }
 @media (max-width: 700px) {
   .can-slide .carousel-window { padding-inline: 24px; }
+}
+
+@media (max-width: 700px) {
+  .utilities { gap: 0; }
+  .utilities [data-language] { padding: 4px; }
+  .verh { column-gap: 4px; }
+  .footer-nav { justify-content: center; }
+}
+
+@media (max-width: 700px) {
+  .detail-card:has(.gallery, > .portrait) { grid-template-columns: 1fr; }
+  .photo { max-height: 56dvh; }
+  .calendar-controls button { padding-inline: 8px; }
+}
+
+@media (max-width: 820px) {
+  .verh:has(#search-toggle[aria-expanded=true]) :is(.brand, .utilities > .utility) { visibility: hidden; }
+  .search-anchor:has(#search-toggle[aria-expanded=true]) { position: absolute; right: 0; top: 0; z-index: 21; }
+  .faculty-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .content-grid > .content-card--teacher { grid-template-columns: 1fr; }
+  .content-card--teacher .portrait { justify-self: center; }
 }

@@ -7,11 +7,14 @@
             [[local detail-meta]]
           </div>
           <div class="card flow detail-card">
-            <img v-if="detail.item.image" :class="{ portrait: detail.type === 'teacher' }" :src="detail.item.image" :alt="localized(detail.item.imageAlt || detail.item.title)" decoding="async">
+            <img v-if="detail.type === 'teacher' && detail.item.image" class="portrait" :src="detail.item.image" :alt="localized(detail.item.title)">
+            <photo-gallery v-else-if="detail.type !== 'teacher' && (detail.item.image || detail.item.photos?.length)" :item="detail.item" :key="detail.item.id"></photo-gallery>
+            <div class="flow detail-text">
             [[local detail-before]]
             <p v-if="detail.item.summary">{{ localized(detail.item.summary) }}</p>
             <p v-for="paragraph in paragraphs(detail.item.body)" :key="paragraph">{{ paragraph }}</p>
             [[local detail-after]]
+            </div>
           </div>
         </article>
         [[local detail-related]]

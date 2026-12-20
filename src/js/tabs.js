@@ -3,14 +3,25 @@
   const keys = ['skills', 'subjects', 'careers'];
   const legacy = { 'program-years': 'subjects', 'program-career': 'careers' };
 
+  // Две базовые страницы остаются доступными по прежним адресам.
+  ISE.widgets.catalog = {
+    collections: ['catalog'],
+    setup({ content }) {
+      const extra = Vue.computed(() => content.catalog.filter(course =>
+        !ISE.programCodes.includes(course.code) ||
+        content.catalog.some(other => other.code === course.code && other.slug !== course.slug)));
+      return { extra };
+    },
+  };
   ISE.widgets['programme-sections'] = {
-    collections: config => config.apiBase && ISE.navigation.lang === 'ru' ? ['programs'] : [],
+    collections: config => config.apiBase ? ['programs'] : [],
     setup({ href, lang, content }) {
       const program = Vue.computed(() => content.programs[0]);
-      const semesters = Vue.computed(() => {
+      const years = Vue.computed(() => {
         const groups = {};
         for (const course of program.value?.disciplines || []) {
-          (groups[course.semester] ||= []).push(course.title);
+          const year = Math.ceil(course.semester / 2);
+          (groups[year] ||= new Set()).add(course.title);
         }
         return groups;
       });
@@ -35,9 +46,9 @@
         if (location.hash !== '#' + key && (location.hash || key !== 'skills')) {
           history.replaceState(null, '', '#' + key);
         }
-        const route = document.body.dataset.page === 'business' ? 'business' : 'program';
+        const route = previousRoute ? 'program' : document.body.dataset.page;
         const alternate = href(route, lang === 'ru' ? 'en' : 'ru');
-        language.href = alternate + (key === keys[0] ? '' : '#' + key);
+        language.href = alternate + location.search + (key === keys[0] ? '' : '#' + key);
       }
 
       function onTabKey(event) {
@@ -79,7 +90,7 @@
       }
 
       selectSection(initial);
-      return { program, semesters, section, displayedSection, selectSection, onTabKey, lockHeight, fitHeight, unlockHeight };
+      return { program, years, custom: document.body.dataset.page === "program-detail", section, displayedSection, selectSection, onTabKey, lockHeight, fitHeight, unlockHeight };
     },
   };
 })();

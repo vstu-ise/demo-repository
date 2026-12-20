@@ -4,7 +4,7 @@
     "map_label": "Department address on Yandex Maps",
     "access": "Accessibility",
     "access_panel": "Accessibility settings",
-    "autoplay": "Autoplay news",
+    "autoplay": "Autoplay news and projects",
     "address_name": "ISE Department · VSTU",
     "blue": "Dark on light blue",
     "main_nav": "Main navigation",
@@ -21,7 +21,8 @@
     "close_menu": "Close",
     "search": "Search",
     "colour": "Colour",
-    "menu": "Menu"
+    "menu": "Menu",
+    "vk": "ISE Department on VK"
   },
   "text": {
     "load_error": "Could not refresh content from the server. Try again.",
@@ -88,7 +89,7 @@
     "the_vstu_admissions_office_publishes": "The VSTU Admissions Office publishes entry requirements, deadlines, required documents and admission scores.",
     "visit_the_admissions_office_website": "Visit the Admissions Office website ↗",
     "have_questions": "Have questions?",
-    "call_or_write_to_us": "Call or write to us with questions about the programmes.",
+    "call_or_write_to_us": "Call or write to us with any questions.",
     "contact_the_department": "Contact the department"
   },
   "applied-informatics": {
@@ -163,7 +164,7 @@
     "title": "About · ISE Department",
     "description": "Department of Information Systems in Economics, VSTU",
     "about": "About",
-    "the_vstu_department_of_information": "The VSTU Department of Information Systems in Economics offers degrees in Applied Informatics and Business Informatics. Students learn to build software, websites and mobile apps, analyse data and graduate with real projects.",
+    "the_vstu_department_of_information": "The VSTU Department of Information Systems in Economics offers bachelor’s degrees in Applied Informatics and Business Informatics. Students learn to build software, websites and mobile apps, analyse data and graduate with real projects.",
     "department_head": "Department head",
     "natalia_skiter": "Natalia Skiter",
     "head_of_department": "Head of Department",
@@ -238,10 +239,12 @@
     "no_results_try_different_keywords": "No results. Try different keywords"
   },
   "students": {
+    "eos_description": "Sign in to the VSTU online learning environment.",
+    "schedule_description": "View class schedules on the university website.",
     "title": "Students · ISE Department",
     "description": "Department of Information Systems in Economics, VSTU",
     "students": "Students",
-    "announcements_documents_and_learning_resources": "Announcements, documents and learning resources",
+    "announcements_documents_and_learning_resources": "Announcements and learning resources",
     "announcements": "Announcements",
     "learning_resources": "Learning resources",
     "student_portal": "Student portal",
@@ -318,7 +321,24 @@
     "team_members_will_be_confirmed_before": "Team members will be confirmed before publication.",
     "project_filter": "Project filter",
     "loading_projects": "Loading projects…",
-    "no_projects_yet": "No projects yet"
+    "no_projects_yet": "No projects yet",
+    "account": "EOS account",
+    "bio": "Short biography",
+    "study": "Practical training",
+    "practice": "Student projects show how software development and data analysis are used in practice. Department examples include a financial literacy game and a labour market forecasting system.",
+    "leader": "Head of Department, Associate Professor and Doctor of Economics. Her research interests include econometrics and production process modelling.",
+    "year": "Year",
+    "past": "Past",
+    "current": "Ongoing",
+    "future": "Upcoming",
+    "period": "Event dates",
+    "unknown_dates": "Some dates are incomplete. Choose All to see these entries.",
+    "expand": "Read more",
+    "collapse": "Show less",
+    "zoom": "Enlarge photo",
+    "prev": "Previous",
+    "next": "Next",
+    "projects_carousel": "Project carousel"
   },
   "dynamic": {
     "semester": "Semester",
@@ -346,6 +366,16 @@
     "admissions": "Admissions",
     "study": "Study",
     "partnerships": "Partnerships",
-    "other": "Other"
+    "other": "Other",
+    "required_name": "Enter your name",
+    "required_email": "Enter your email address",
+    "bad_email": "Check the address, e.g. name@example.com",
+    "required_topic": "Choose a topic",
+    "required_message": "Enter your message",
+    "required_consent": "Please confirm your consent"
+  },
+  "program-detail": {
+    "title": "Academic programme",
+    "description": "Department of Information Systems in Economics, VSTU"
   }
 }

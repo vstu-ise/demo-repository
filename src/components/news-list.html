@@ -14,6 +14,13 @@
           :href="linkFor(key)" :aria-current="selected === key ? 'true' : null"
           aria-controls="news-results" @click="selectFilter($event, key)">{{ filterLabel(key) }}</a>
       </nav>
+      <div v-if="view === 'list' && ['events','contests'].includes(selected)" class="flow">
+        <div class="actions" role="group" aria-label="[[ui.period]]">
+          <button type="button" class="button" v-for="(label, key) in {all:'[[dynamic.all]]', past:'[[ui.past]]', current:'[[ui.current]]', future:'[[ui.future]]'}"
+            :aria-pressed="(period || 'all') === key" @click="period = key === 'all' ? '' : key">{{ label }}</button>
+        </div>
+        <p v-if="unknownDates">[[ui.unknown_dates]]</p>
+      </div>
       [[include load-error.html]]
       <div id="news-results" class="flow news-results" aria-live="polite" :aria-busy="loading">
         <transition name="news-results" mode="out-in" @before-leave="lockResults"
@@ -21,13 +28,13 @@
           <div v-if="view === 'calendar'" key="calendar" class="news-results-content flow" data-news-view="calendar">
             [[include news-calendar.html]]
           </div>
-          <div v-else :key="'list:' + selected" class="news-results-content" data-news-view="list">
+          <div v-else :key="'list:' + selected + ':' + period" class="news-results-content" data-news-view="list">
             <p v-if="loading && !filteredNews.length" role="status">{{ '[[ui.loading_news]]' }}</p>
             <div v-else-if="filteredNews.length" class="content-grid">
               <content-card v-for="item in filteredNews" :key="item.id" type="news" :item="item" :lang="lang" :url="href"></content-card>
             </div>
             <div v-else class="card flow">
-              <h2>{{ '[[ui.nothing_here_yet_check_back_later_label]]' }}</h2>
+              <p>{{ '[[ui.nothing_here_yet_check_back_later_label]]' }}</p>
               <a class="button" :href="linkForView('calendar')" @click="selectView($event, 'calendar')">{{ '[[ui.events_calendar]]' }}</a>
             </div>
           </div>

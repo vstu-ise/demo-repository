@@ -3,7 +3,7 @@
   const { config, translation, ContentCard } = ISE;
   const NewsCarousel = defineComponent({
     components: { ContentCard },
-    props: { items: Array, lang: String, url: Function, autoplay: Boolean, single: Boolean },
+    props: { type: { type: String, default: 'news' }, items: Array, lang: String, url: Function, autoplay: Boolean, single: Boolean },
     template: '#carousel-template',
     setup(props) {
       const hover = ref(false), focus = ref(false), edge = ref(null), start = ref(null);

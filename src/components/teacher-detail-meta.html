@@ -1,2 +1,3 @@
-<p>{{ localized(detail.item.position) }}</p>
-<p v-if="detail.item.degree">{{ detail.item.degree }}</p>
+<p>{{ jobTitle(localized(detail.item.position)) }}</p>
+<p v-if="detail.item.degree">{{ jobTitle(detail.item.degree) }}</p>
+<a v-if="detail.item.email" :href="'mailto:' + detail.item.email">{{ detail.item.email }}</a>

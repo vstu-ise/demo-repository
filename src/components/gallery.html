@@ -1,0 +1,17 @@
+<template id="gallery-template">
+  <div class="gallery" @touchstart.passive="touch = $event.touches[0].clientX"
+    @touchend.passive="swipe" @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
+    <button class="photo" type="button" aria-label="[[ui.zoom]]" @click="$refs.viewer.showModal()">
+      <img :src="photos[index]" :alt="alt">
+    </button>
+    <div v-if="photos.length > 1" class="actions">
+      <button class="button" aria-label="[[ui.prev]]" @click="step(-1)">←</button>
+      <span aria-live="polite">{{ index + 1 }} / {{ photos.length }}</span>
+      <button class="button" aria-label="[[ui.next]]" @click="step(1)">→</button>
+    </div>
+    <dialog ref="viewer" class="viewer" :aria-label="alt" @click.self="$refs.viewer.close()">
+      <button autofocus class="button" aria-label="[[ui.close]]" @click="$refs.viewer.close()">✕</button>
+      <img :src="photos[index]" :alt="alt">
+    </dialog>
+  </div>
+</template>

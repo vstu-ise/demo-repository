@@ -7,12 +7,17 @@
         <h2>[[feedback.message_sent]]</h2>
         <p>[[feedback.thank_you_we_received_your]]</p>
       </div>
-      <form v-else class="card flow form" @submit.prevent="submitFeedback">
-        <label>[[feedback.name]]<input v-model.trim="feedback.name" autocomplete="name" required maxlength="120"></label>
-        <label>[[feedback.email]]<input v-model.trim="feedback.email" type="email" autocomplete="email" required maxlength="254"></label>
-        <label><span id="feedback-topic-label">[[feedback.topic]]</span><select v-model="feedback.topic" aria-labelledby="feedback-topic-label" required><option disabled value="">[[feedback.choose_a_topic]]</option><option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ topic.title }}</option></select></label>
-        <label>[[feedback.message]]<textarea v-model.trim="feedback.message" required rows="5" maxlength="4000"></textarea></label>
-        <label class="checkbox"><input type="checkbox" v-model="feedback.consent" required><a v-if="consentUrl" :href="consentUrl" target="_blank" rel="noopener">[[feedback.i_agree_to_the_processing]]</a><span v-else>[[feedback.i_agree_to_the_processing]]</span></label>
+      <form v-else class="card flow form" novalidate @submit.prevent="submitFeedback" @input="validate" @change="validate">
+        <label>[[feedback.name]]<input v-model.trim="feedback.name" name="name" aria-describedby="error-name" :aria-invalid="!!errors.name" autocomplete="name" required maxlength="120"></label>
+        <small class="error" id="error-name" aria-live="polite">{{ errors.name }}</small>
+        <label>[[feedback.email]]<input v-model.trim="feedback.email" name="email" aria-describedby="error-email" :aria-invalid="!!errors.email" type="email" autocomplete="email" required maxlength="254"></label>
+        <small class="error" id="error-email" aria-live="polite">{{ errors.email }}</small>
+        <label><span id="feedback-topic-label">[[feedback.topic]]</span><select v-model="feedback.topic" name="topic" aria-describedby="error-topic" :aria-invalid="!!errors.topic" aria-labelledby="feedback-topic-label" required><option disabled value="">[[feedback.choose_a_topic]]</option><option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ topic.title }}</option></select></label>
+        <small class="error" id="error-topic" aria-live="polite">{{ errors.topic }}</small>
+        <label>[[feedback.message]]<textarea v-model.trim="feedback.message" name="message" aria-describedby="error-message" :aria-invalid="!!errors.message" required rows="5" maxlength="4000"></textarea></label>
+        <small class="error" id="error-message" aria-live="polite">{{ errors.message }}</small>
+        <label class="checkbox"><input type="checkbox" v-model="feedback.consent" name="consent" aria-describedby="error-consent" :aria-invalid="!!errors.consent" required><a v-if="consentUrl" :href="consentUrl" target="_blank" rel="noopener">[[feedback.i_agree_to_the_processing]]</a><span v-else>[[feedback.i_agree_to_the_processing]]</span></label>
+        <small class="error" id="error-consent" aria-live="polite">{{ errors.consent }}</small>
         <p v-if="formStatus === 'failed'" role="alert">[[feedback.could_not_send_your_message]]</p>
         <p v-if="formStatus === 'email'" role="status">[[feedback.your_email_app_was_opened]]</p>
         <button class="button primary" :disabled="formStatus === 'sending'">{{ formStatus === 'sending' ? '[[ui.sending]]' : '[[ui.send]]' }}</button>

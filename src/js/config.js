@@ -1,6 +1,5 @@
-// Пустой адрес включает локальные демонстрационные данные.
 window.ISE = { config: {
-  apiBase: '',
+  apiBase: 'https://kafendra-backend-kotoffey.msk1.amvera.tech/api/v1',
   enableResources: true,
   feedbackPath: '',
   consentUrl: '',

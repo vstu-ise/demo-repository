@@ -2,9 +2,18 @@
   const { computed, onBeforeUnmount, ref } = Vue;
   Object.assign(ISE.widgets, {
     projects: {
-      collections: ['projects'],
+      collections: ['projects', 'categories'],
       setup({ content, href, lang, category }) {
-        const filters = ['', 'web', 'mobile', 'data', 'software'];
+        const categories = computed(() => {
+          const names = new Map(content.categories.map(item => [item.slug, item.name]));
+          for (const project of content.projects) {
+            if (project.category && !names.has(project.category)) {
+              names.set(project.category, project.categoryName || category(project.category, lang));
+            }
+          }
+          return names;
+        });
+        const filters = computed(() => ['', ...categories.value.keys()]);
         const readFilter = () => new URLSearchParams(location.search).get('category') || '';
         const selected = ref(readFilter());
         const languageLink = document.querySelector('[data-language]');
@@ -76,17 +85,10 @@
         onBeforeUnmount(() => window.removeEventListener('popstate', onHistoryChange));
         return {
           filters, selected, linkFor, selectFilter, onFilterKey, lockResults, resizeResults, releaseResults,
-          filterLabel: key => key ? category(key, lang) : ISE.labels.all,
+          filterLabel: key => key ? categories.value.get(key) : ISE.labels.all,
           filteredProjects: computed(() => content.projects.filter(item => !selected.value || item.category === selected.value)),
         };
       },
-    },
-    'featured-projects': {
-      collections: ['projects'],
-      setup: ({ content }) => ({
-        featuredProjects: computed(() => ISE.config.apiBase ? content.projects.slice(0, 2) :
-          ['project', 'oldwhale'].map(id => content.projects.find(item => item.id === id)).filter(Boolean)),
-      }),
     },
     'project-detail': {
       collections: ['projects'],
