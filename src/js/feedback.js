@@ -9,8 +9,10 @@
     const topic = ISE.navigation.params.get('topic');
     if (topics.some(item => item.id === topic)) feedback.topic = topic;
     const errors = reactive({});
-    function validate({ target }) {
-      if (!target.name) return;
+    function validate({ target, type }) {
+      // The select model updates on change. Updating errors on input can
+      // rerender the form before that selected value reaches Vue.
+      if (!target.name || (target.name === 'topic' && type === 'input')) return;
       const empty = target.type === 'checkbox' ? !target.checked : !target.value.trim();
       errors[target.name] = empty ? ISE.labels['required_' + target.name]
         : target.validity.typeMismatch ? ISE.labels.bad_email : '';

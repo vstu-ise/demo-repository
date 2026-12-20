@@ -9,6 +9,23 @@
       return /^(https?:)$/.test(url.protocol) ? url.href : '';
     } catch { return ''; }
   };
+
+  const teacherPhoto = image =>
+  webLink(image) || webLink('assets/images/default-teacher-photo_m.jpg');
+
+  function defaultCover(type, item) {
+    const images = {
+      events: 'default-oblozhka-meropriyatie.jpg',
+      contests: 'default-oblozhka-konkurs.jpg',
+      'student-projects': 'default-oblozhka-proekt.jpg',
+    };
+    const category = type === 'project' ? 'student-projects' : item.categorySlug || item.category;
+    const isEvent = item.category === 'events' || Boolean(item.eventDate) || String(item.id).startsWith('event-');
+    const filename = Object.hasOwn(images, category)
+      ? images[category]
+      : isEvent ? images.events : 'default-oblozhka-drugoe.jpg';
+    return webLink('assets/images/' + filename);
+  }
   function apiUrl(path) { return config.apiBase.replace(/\/$/, '') + path; }
   const paths = {
     newsCategories: 'events/categories/', categories: 'science/categories/', catalog: 'education/programs/',
@@ -107,6 +124,10 @@
     if (results.some(r => r.status === 'rejected')) items.partial = true;
     return items;
   }
+  async function getTeacherEmail(slug) {
+    const row = await request(apiUrl('/' + paths.teachers + encodeURIComponent(slug) + '/'));
+    return row.email?.trim() || '';
+  }
   async function sendFeedback(values) {
     const response = await fetch(apiUrl(config.feedbackPath), {
       method: 'POST',
@@ -115,5 +136,5 @@
     });
     if (!response.ok) throw new Error('HTTP ' + response.status);
   }
-  ISE.api = { getCollection, sendFeedback, webLink };
+  ISE.api = { defaultCover, getCollection, getTeacherEmail, sendFeedback, webLink, teacherPhoto };
 })();

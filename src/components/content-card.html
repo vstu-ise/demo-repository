@@ -1,6 +1,9 @@
 <template id="content-card-template">
-<article class="card content-card" :class="'content-card--' + type">
-  <div v-if="!card.isNews" class="card-media" :class="{ portrait: card.isTeacher }">
+<article
+  class="card content-card"
+  :class="['content-card--' + type, { 'content-card--with-cover': card.showCover }]"
+>
+  <div v-if="!card.isNews || 	card.showCover" class="card-media" :class="{ portrait: card.isTeacher }">
     <img v-if="card.image"
      :src="card.image"
      :alt="card.alt"
@@ -11,11 +14,27 @@
   </div>
   <div v-if="card.isTeacher" class="faculty-info">
     <h3><a :href="card.detail">{{ card.title }}</a></h3>
-    <p v-if="card.meta">{{ card.meta }}</p>
-    <p v-if="card.synopsis">{{ card.synopsis }}</p>
-    <p v-if="card.extra" class="clamp-two">{{ card.extra }}</p>
+    <p v-if="card.demoLabel">{{ card.demoLabel }}</p>
+    <div v-if="card.teacherDetails?.length" class="faculty-details">
+      <p v-for="(line, index) in card.teacherDetails" :key="index">{{ line }}</p>
+    </div>
     <a class="button" :href="card.detail" :aria-label="card.action + ' ' + card.title">{{ card.action }}</a>
   </div>
+  <template v-else-if="	card.showCover">
+  <h3 class="card-title">
+    <a :href="card.detail">{{ card.title }}</a>
+  </h3>
+
+  <p v-if="card.coverMeta" class="card-meta">{{ card.coverMeta }}</p>
+
+  <a
+    class="button card-action"
+    :href="card.detail"
+    :aria-label="card.action + ' ' + card.title"
+  >
+    {{ card.action }}
+  </a>
+</template>
   <template v-else>
     <p class="card-meta clamp-one">{{ card.meta }}</p>
     <h3 class="card-title clamp-two"><a :href="card.detail" :title="card.title">{{ card.title }}</a></h3>

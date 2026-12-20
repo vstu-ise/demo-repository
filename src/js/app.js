@@ -29,8 +29,16 @@
     const id = params.get('id');
     const detail = computed(() => {
       const item = content[collection].find(record => record.id === id);
-      return item ? { type, item: { ...item, image: ISE.api.webLink(item.image) } } : null;
-    });
+      if (!item) return null;
+        const image = type === 'teacher'
+          ? ISE.api.teacherPhoto(item.image)
+          : ISE.api.webLink(item.image);
+
+        const coverPlaceholder = (type === 'news' || type === 'project') && !image && !item.photos?.length
+        ? ISE.api.defaultCover(type, item)
+        : '';
+      return { type, item: { ...item, image }, coverPlaceholder };
+      });
     watch(detail, value => {
       if (value) document.title = localized(value.item.title) + ' · ' + ISE.labels.department;
     }, { immediate: true });

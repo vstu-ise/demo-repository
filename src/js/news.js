@@ -6,13 +6,15 @@
   Object.assign(ISE.widgets, {
     news: {
       collections: ['news', 'newsCategories'],
-      setup({ content, href, lang, category }) {
+      setup({ content, href, lang }) {
         const categories = computed(() => {
-          const names = new Map(['news', 'events', 'contests', 'student-projects'].map(key => [key, category(key, lang)]));
-          for (const item of content.newsCategories) names.set(item.slug, item.name);
+          const names = new Map(content.newsCategories
+            .filter(item => item.slug && item.name)
+            .map(item => [item.slug, item.name]));
           for (const item of content.news) {
-            const slug = item.categorySlug || item.category;
-            if (slug && !names.has(slug)) names.set(slug, item.categoryName || category(slug, lang));
+            if (item.categorySlug && item.categoryName && !names.has(item.categorySlug)) {
+              names.set(item.categorySlug, item.categoryName);
+            }
           }
           return names;
         });
@@ -29,7 +31,7 @@
           return start > now.value ? 'future' : 'current';
         }
         const byCategory = computed(() => sortNews(content.news).filter(item =>
-          !selected.value || item.category === selected.value || item.categorySlug === selected.value));
+          !selected.value || (item.categorySlug || item.category) === selected.value));
         const views = ['list', 'calendar'];
         const languageLink = document.querySelector('[data-language]');
         const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');

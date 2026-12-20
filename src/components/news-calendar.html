@@ -15,6 +15,9 @@
         <h2>{{ dateLabel(selectedDay) }}</h2>
         <div v-if="dayEvents.length" class="content-grid">
           <article v-for="event in dayEvents" :key="event.id" class="card flow">
+            <div class="calendar-event-cover">
+              <img :src="eventCover(event)" alt="" loading="lazy" decoding="async">
+            </div>
             <p>{{ event.time }}<template v-if="event.demo"> · {{ '[[ui.demo_event]]' }}</template></p>
             <h3>{{ localized(event.title) }}</h3>
             <p>{{ localized(event.venue) }}</p>

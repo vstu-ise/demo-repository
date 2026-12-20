@@ -11,7 +11,7 @@
           <div :key="selected" class="project-results-content">
             <div v-if="filteredProjects.length" class="content-grid">
               <content-card v-for="(item, index) in filteredProjects" :key="item.id" type="project"
-                :item="item" :lang="lang" :url="href" :priority="index === 0"></content-card>
+                :item="item" :lang="lang" :url="href" :priority="index === 0" show-cover></content-card>
             </div>
             <p v-else role="status">{{ loading ? '[[ui.loading_projects]]' : '[[ui.no_projects_yet]]' }}</p>
           </div>

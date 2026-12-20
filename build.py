@@ -1,5 +1,6 @@
 import argparse
 import html
+from hashlib import sha256
 import json
 import re
 import shutil
@@ -116,6 +117,10 @@ def build(output):
     demo = {file.stem: load(file) for file in sorted((data / "demo").glob("*.json"))}
     demo["resources"] = []
     index = {}
+    script_versions = {
+        "js/" + path.name: "?v=" + sha256(path.read_bytes()).hexdigest()[:12]
+        for path in (SOURCE / "js").glob("*.js")
+    }
     documents = {}
     for lang, other in (("ru", "en"), ("en", "ru")):
         index[lang] = []
@@ -153,7 +158,7 @@ def build(output):
             values.update(content=content, widget_templates=templates,
                           noscript=f'<noscript>{values["text.noscript"]}</noscript>' if widgets else "",
                           styles=f'<link rel="stylesheet" href="{root}assets/css/site.css">',
-                          scripts="\n".join(f'<script defer fetchpriority="low" src="{root}assets/{path}"></script>' for path in scripts(widgets, lang)))
+                          scripts="\n".join(f'<script defer fetchpriority="low" src="{root}assets/{path}{script_versions.get(path, "")}"></script>' for path in scripts(widgets, lang)))
             documents[url] = fill(shell)
             if TOKEN.search(documents[url]):
                 raise ValueError(f"Остался шаблон в {url}")

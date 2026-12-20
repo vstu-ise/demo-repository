@@ -61,8 +61,11 @@
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === 'ArrowDown') showResults();
   });
-  toggle.onclick = () => setOpen(box.hidden);
-  box.querySelector('button').onclick = () => { setOpen(false); toggle.focus(); };
+  toggle.onclick = () => {
+    const opening = box.hidden;
+    setOpen(opening);
+    if (!opening) toggle.focus();
+  };
   input.oninput = showResults;
   document.addEventListener('click', event => {
     if (!box.contains(event.target) && !toggle.contains(event.target)) setOpen(false);

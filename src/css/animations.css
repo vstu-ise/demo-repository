@@ -3,16 +3,33 @@
 .news-results-enter-active, .news-results-leave-active {
   transition: opacity var(--speed) ease, transform var(--speed) ease;
 }
+.poisk[hidden] {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .project-list-fade-enter-from, .project-list-fade-leave-to,
-  .programme-fade-enter-from, .programme-fade-leave-to,
-  .news-results-enter-from, .news-results-leave-to {
-    opacity: 0;
-    transform: translateY(4px);
+  .poisk {
+  transition: display var(--search-duration) allow-discrete;
+}
+
+  .poisk .query input[type="search"] {
+    transform: translateX(0);
+    transition: transform var(--search-duration) ease-in-out;
   }
-  .poisk { transition: opacity .16s, transform .16s, display .16s allow-discrete; }
-  .poisk[hidden] { opacity: 0; transform: translateX(12px); }
-  @starting-style { .poisk { opacity: 0; transform: translateX(12px); } }
+
+  .poisk[hidden] .query input[type="search"] {
+    transform: translateX(100%);
+  }
+
+  @starting-style {
+    .poisk:not([hidden]) .query input[type="search"] {
+      transform: translateX(100%);
+    }
+  }
+
+  .poisk[hidden] > :is(ul, p) {
+    visibility: hidden;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

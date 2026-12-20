@@ -1,3 +1,7 @@
-<p>{{ jobTitle(localized(detail.item.position)) }}</p>
-<p v-if="detail.item.degree">{{ jobTitle(detail.item.degree) }}</p>
-<a v-if="detail.item.email" :href="'mailto:' + detail.item.email">{{ detail.item.email }}</a>
+<p v-if="detail.item.position"><strong>[[ui.teacher_position]]:</strong> {{ jobTitle(localized(detail.item.position)) }}</p>
+<p v-if="credentials.degree"><strong>[[ui.teacher_degree]]:</strong> {{ credentials.degree }}</p>
+<p v-if="credentials.title"><strong>[[ui.teacher_academic_title]]:</strong> {{ credentials.title }}</p>
+<p v-if="detail.item.email">
+  <strong>[[ui.teacher_email]]:</strong>
+  {{ detail.item.email }}
+</p>

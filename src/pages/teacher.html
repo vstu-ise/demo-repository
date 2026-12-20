@@ -1,2 +1,42 @@
-    <a class="button" href="[[url teachers]]">[[teacher.all_faculty]]</a>
-[[include detail.html]]
+<div class="teacher-page">
+  <a class="button" href="[[url teachers]]">[[teacher.all_faculty]]</a>
+
+  <div class="widget" data-widget="teacher-detail" v-cloak>
+    [[include load-error.html]]
+
+    <article v-if="detail" class="flow teacher-profile">
+      <div class="teacher-profile-layout">
+        <aside class="card flow teacher-profile-sidebar">
+          <img
+            v-if="detail.item.image"
+            class="teacher-profile-photo"
+            :src="detail.item.image"
+            :alt="localized(detail.item.title)"
+          >
+          <div class="flow teacher-profile-info">
+            [[local detail-meta]]
+          </div>
+        </aside>
+
+        <div class="card flow teacher-profile-card">
+          <h1 class="teacher-profile-name">{{ localized(detail.item.title) }}</h1>
+
+          <section v-if="biography.length" class="flow teacher-profile-section">
+            <h2>[[ui.bio]]</h2>
+            <ul>
+              <li v-for="(line, index) in biography" :key="index">{{ line }}</li>
+            </ul>
+          </section>
+
+          [[local detail-after]]
+        </div>
+      </div>
+    </article>
+
+    <p v-else-if="loading" role="status">[[text.loading_detail]]</p>
+
+    <template v-else-if="!loadError">
+      [[include not-found.html]]
+    </template>
+  </div>
+</div>
