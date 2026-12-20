@@ -1,0 +1,12 @@
+<div class="widget flow" data-widget="catalog" v-cloak>
+  [[include load-error.html]]
+  <p v-if="loading" role="status">[[ui.loading]]</p>
+  <div v-if="extra.length" class="blok ryad setka columns-2 gap-16">
+    <article v-for="course in extra" :key="course.slug" class="card flow">
+      <strong class="tone-blue">{{ course.code }}</strong>
+      <h3>{{ course.title }}</h3>
+      <p>{{ [course.degree_display, course.study_form, course.duration].filter(Boolean).join(' · ') }}</p>
+      <a class="button" :href="href('program-detail') + '?slug=' + encodeURIComponent(course.slug)">[[applicants.learn_more]]</a>
+    </article>
+  </div>
+</div>

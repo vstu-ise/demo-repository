@@ -61,16 +61,27 @@
   if (languageLink) {
     const other = new URL(languageLink.href);
     for (const [key, value] of params) {
-      if (['id', 'category', 'q', 'topic', 'search', 'view'].includes(key)) other.searchParams.set(key, value);
+      if (['id', 'category', 'q', 'topic', 'search', 'view', 'slug'].includes(key)) other.searchParams.set(key, value);
     }
     languageLink.href = other.href;
+    // Анимируем ползунок только при фактической смене языка.
+    if (document.referrer && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const previous = new URL(document.referrer);
+      const alternate = new URL(other.href);
+      if (previous.origin === location.origin && previous.pathname === alternate.pathname) {
+        languageLink.animate([
+          { transform: lang === 'ru' ? 'translateX(100%)' : 'translateX(0)' },
+          { transform: lang === 'ru' ? 'translateX(0)' : 'translateX(100%)' },
+        ], { duration: 180, pseudoElement: '::before' });
+      }
+    }
   }
   const menu = document.querySelector('.menu-toggle');
   const nav = document.getElementById('primary-nav');
   menu.addEventListener('click', () => {
     const open = nav.classList.toggle('open');
     menu.setAttribute('aria-expanded', open);
-    menu.textContent = open ? menu.dataset.close : menu.dataset.open;
+    menu.setAttribute('aria-label', open ? menu.dataset.close : menu.dataset.open);
   });
   ISE.navigation = { href, lang, root, params };
 })();

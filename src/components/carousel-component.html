@@ -1,22 +1,22 @@
 <template id="carousel-template">
 <div class="carousel" role="region" :class="{ 'can-slide': items.length > 1 }" :data-edge="edge"
-      :aria-label="'[[ui.news_carousel]]'"
+      :aria-label="type === 'project' ? '[[ui.projects_carousel]]' : '[[ui.news_carousel]]'"
       @pointerenter="hover=$event.pointerType === 'mouse'" @pointermove="trackPointer" @pointerleave="hover=false; edge=null"
       @focusin="focus=true" @focusout="focus=$event.currentTarget.contains($event.relatedTarget)"
       @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
-      <div class="carousel-window" :tabindex="items.length > 1 ? 0 : null" :aria-label="'[[ui.news_cards]]'"
+      <div class="carousel-window" :tabindex="items.length > 1 ? 0 : null" :aria-label="type === 'project' ? '[[ui.projects_carousel]]' : '[[ui.news_cards]]'"
         @touchstart.passive="touchStart" @touchend.passive="touchEnd" @touchcancel="start=null">
         <div class="carousel-viewport" :data-direction="direction || null" :style="{ '--slides-visible': visibleCount }" @animationend.self="finishStep">
           <div v-for="(slide, index) in track" :key="slide.id + ':' + index" class="carousel-slide"
             :class="{ 'carousel-slide--buffer': index === bufferIndex }" :inert="index === bufferIndex || undefined">
-            <content-card :item="slide" :lang="lang" :url="url" type="news"></content-card>
+            <content-card :item="slide" :lang="lang" :url="url" :type="type"></content-card>
           </div>
         </div>
       </div>
       <button v-if="items.length > 1" type="button" class="carousel-arrow carousel-arrow--left"
-        :aria-label="'[[ui.previous_news_item]]'" @click="step(-1)">←</button>
+        :aria-label="'[[ui.prev]]'" @click="step(-1)">←</button>
       <button v-if="items.length > 1" type="button" class="carousel-arrow carousel-arrow--right"
-        :aria-label="'[[ui.next_news_item]]'" @click="step(1)">→</button>
+        :aria-label="'[[ui.next]]'" @click="step(1)">→</button>
       <span class="sr-only" aria-live="polite">{{ announcement }}</span>
     </div>
 </template>

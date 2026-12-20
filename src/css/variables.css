@@ -12,6 +12,7 @@
   --tint: #e9e8fa;
   --footer: #1b2a49;
   --on-accent: #fff;
+  --field-focus: #4277ad;
   --focus: #4636d7;
   --gutter: clamp(16px, 5.5556vw, 80px);
   --small-radius: 8px;

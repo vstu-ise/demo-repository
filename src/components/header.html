@@ -7,14 +7,13 @@
         </a>
         <div class="utilities">
           [[include search.html]]
-          <a href="[[alternate_url]]" class="utility" data-language lang="[[alternate_lang]]" aria-label="RU / EN · [[layout.language_label]]">[[language_choice]]</a>
-          <button type="button" class="utility access-toggle" data-access aria-expanded="false">[[layout.access]]</button>
-          <button type="button" class="utility menu-toggle" aria-controls="primary-nav" aria-expanded="false" data-open="[[layout.menu]]" data-close="[[layout.close_menu]]">[[layout.menu]]</button>
+          <a href="[[alternate_url]]" class="utility" data-language lang="[[alternate_lang]]" aria-label="RU EN · [[layout.language_label]]"><span>RU</span><span>EN</span></a>
+          <button type="button" class="utility access-toggle" data-access aria-pressed="false" aria-label="[[layout.access]]"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="tip">[[layout.access]]</span></button>
+          <button type="button" class="utility menu-toggle" aria-controls="primary-nav" aria-expanded="false" data-open="[[layout.menu]]" data-close="[[layout.close_menu]]" aria-label="[[layout.menu]]"><span></span></button>
         </div>
       </div>
       <nav id="primary-nav" class="primary-nav" aria-label="[[layout.main_nav]]">
 [[main_links]]
-        <button type="button" class="utility mobile-access" data-access aria-expanded="false">[[layout.access]]</button>
       </nav>
     </div>
   </header>

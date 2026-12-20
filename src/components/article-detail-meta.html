@@ -1,1 +1,1 @@
-<p>{{ formatDate(detail.item.date, lang) }} · {{ category(detail.item.category, lang) }}<span v-if="detail.item.demo"> [[article.demo_content]]</span></p>
+<p>{{ formatDate(detail.item.date, lang) }} · {{ detail.item.categoryName || category(detail.item.category, lang) }}<span v-if="detail.item.demo"> [[article.demo_content]]</span></p>

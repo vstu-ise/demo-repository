@@ -1,0 +1,17 @@
+<section class="widget flow" data-widget="partners" v-cloak>
+  <h2>[[about.partners]]</h2>
+  [[include load-error.html]]
+  <p v-if="loading" role="status">[[ui.loading]]</p>
+  <details v-for="partner in content.partners" :key="partner.id" class="card fold">
+    <summary>
+      <img v-if="partner.logo" :src="partner.logo" alt="" width="68" height="46" loading="lazy">
+      <strong>{{ partner.name }}</strong>
+    </summary>
+    <div class="flow">
+      <p v-if="partner.description">{{ partner.description }}</p>
+      <a v-if="partner.url" :href="partner.url" target="_blank" rel="noopener">{{ partner.name }} ↗</a>
+      <p v-if="!partner.description && !partner.url">[[dynamic.no_data]]</p>
+    </div>
+  </details>
+  <p v-if="!loading && !loadError && !content.partners.length">[[dynamic.no_data]]</p>
+</section>

@@ -8,7 +8,21 @@
     const feedback = reactive(emptyFeedback()), formStatus = ref('');
     const topic = ISE.navigation.params.get('topic');
     if (topics.some(item => item.id === topic)) feedback.topic = topic;
-    async function submitFeedback() {
+    const errors = reactive({});
+    function validate({ target }) {
+      if (!target.name) return;
+      const empty = target.type === 'checkbox' ? !target.checked : !target.value.trim();
+      errors[target.name] = empty ? ISE.labels['required_' + target.name]
+        : target.validity.typeMismatch ? ISE.labels.bad_email : '';
+    }
+    async function submitFeedback(event) {
+        const form = event.currentTarget;
+        for (const target of form.elements) validate({ target });
+        const invalid = [...form.elements].find(field => errors[field.name]);
+        if (invalid || !form.checkValidity()) {
+          invalid?.focus();
+          return;
+        }
         if (formStatus.value === 'sending') return;
         if (!feedback.name || !feedback.message || !feedback.consent) { formStatus.value = 'failed'; return; }
         if (!config.feedbackPath || !config.apiBase) {
@@ -24,7 +38,7 @@
           formStatus.value = 'sent';
         } catch { formStatus.value = 'failed'; }
       }
-    return { consentUrl: config.consentUrl, feedback, formStatus, topics, submitFeedback };
+    return { errors, validate, consentUrl: config.consentUrl, feedback, formStatus, topics, submitFeedback };
   }
   ISE.widgets.feedback = { setup: ({ lang }) => useFeedback(lang) };
 })();

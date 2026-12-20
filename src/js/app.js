@@ -11,7 +11,7 @@
   const collections = config.apiBase
     ? Object.fromEntries(Object.keys(demo).map(key => [key, []]))
     : demo;
-  const content = reactive({ programs: [], admission: [], announcements: [], ...collections });
+  const content = reactive({ newsCategories: [], partners: [], catalog: [], categories: [], programs: [], admission: [], announcements: [], ...collections });
   const requests = new Map();
   const status = reactive({});
 
@@ -37,6 +37,7 @@
     return detail;
   }
 
+  ISE.widgets.partners = { collections: ['partners'] };
   for (const el of document.querySelectorAll('[data-widget]')) {
     const name = el.dataset.widget;
     const widget = ISE.widgets[name];
@@ -46,7 +47,8 @@
       : widget.collections || [];
     keys.forEach(key => load(key));
     createApp({
-      components: { ContentCard, ...widget.components },
+      directives: widget.directives || {},
+      components: { ContentCard, PhotoGallery: ISE.PhotoGallery, ...widget.components },
       setup() {
         const context = {
           localized, paragraphs, category, formatDate, content, href, lang, params,

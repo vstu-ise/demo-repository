@@ -11,7 +11,7 @@
           <button v-for="day of days" :key="day" type="button" :aria-current="selectedDay === day ? 'date' : undefined" :aria-label="dateLabel(day)" @click="selectedDay = day">{{ day }}<span v-if="eventDays.has(day)" aria-hidden="true"> •</span></button>
         </div>
       </section>
-      <section class="flow" aria-live="polite">
+      <section class="flow calendar-events" aria-live="polite">
         <h2>{{ dateLabel(selectedDay) }}</h2>
         <div v-if="dayEvents.length" class="content-grid">
           <article v-for="event in dayEvents" :key="event.id" class="card flow">

@@ -17,8 +17,7 @@
 .large-text .main .titul, .large-text .main .zagolovok { font-size: var(--fig-size); }
 .large-text h1, .large-text h2 { font-size: 1.5rem; }
 .large-text .verh { align-items: flex-start; }
-.large-text .access-toggle { display: none; }
-.large-text .menu-toggle, .large-text .mobile-access { display: inline-flex; }
+.large-text .menu-toggle { display: inline-flex; }
 .large-text .primary-nav:not(.open) { display: none; }
 .large-text .primary-nav { flex-direction: column; align-items: flex-start; }
 [data-theme] .content-card, [data-theme] .content-grid > .content-card { height: auto; min-height: 0; }

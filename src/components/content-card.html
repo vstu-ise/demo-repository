@@ -9,10 +9,19 @@
      decoding="async">
     <span v-else class="photo-placeholder">{{ card.isTeacher ? ('[[teacher.faculty_photo]]') : '' }}</span>
   </div>
-  <p class="card-meta clamp-one">{{ card.meta }}</p>
-  <h3 class="card-title clamp-two"><a :href="card.detail" :title="card.title">{{ card.title }}</a></h3>
-  <p class="card-summary clamp-two">{{ card.synopsis }}</p>
-  <p v-if="!card.isNews" class="card-extra clamp-one" :title="card.extra">{{ card.extra }}</p>
-  <a class="button card-action" :href="card.detail" :aria-label="card.action + ' ' + card.title">{{ card.action }}</a>
+  <div v-if="card.isTeacher" class="faculty-info">
+    <h3><a :href="card.detail">{{ card.title }}</a></h3>
+    <p v-if="card.meta">{{ card.meta }}</p>
+    <p v-if="card.synopsis">{{ card.synopsis }}</p>
+    <p v-if="card.extra" class="clamp-two">{{ card.extra }}</p>
+    <a class="button" :href="card.detail" :aria-label="card.action + ' ' + card.title">{{ card.action }}</a>
+  </div>
+  <template v-else>
+    <p class="card-meta clamp-one">{{ card.meta }}</p>
+    <h3 class="card-title clamp-two"><a :href="card.detail" :title="card.title">{{ card.title }}</a></h3>
+    <p class="card-summary clamp-two">{{ card.synopsis }}</p>
+    <p v-if="!card.isNews" class="card-extra clamp-one" :title="card.extra">{{ card.extra }}</p>
+    <a class="button card-action" :href="card.detail" :aria-label="card.action + ' ' + card.title">{{ card.action }}</a>
+  </template>
 </article>
 </template>

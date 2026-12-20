@@ -75,7 +75,7 @@ def scripts(widgets, lang):
             names.append("news")
         if widgets & {"projects", "featured-projects", "project-detail"}:
             names.append("projects")
-        if "programme-sections" in widgets:
+        if widgets & {"catalog", "programme-sections"}:
             names.append("tabs")
         if "feedback" in widgets:
             names.append("feedback")
@@ -83,6 +83,8 @@ def scripts(widgets, lang):
             names.append("teachers")
         if widgets & {"admission", "student-news", "resources"}:
             names.append("students")
+        if any(name.endswith("-detail") for name in widgets):
+            names.append("gallery")
         names.append("app")
     paths = ["js/" + name + ".js" for name in names]
     if widgets:
@@ -133,11 +135,10 @@ def build(output):
             for item in menu:
                 active = ' aria-current="page"' if item == page.get("section") else ""
                 links.append(f'<a href="{root}{urls[lang][item]}" data-route="{item}"{active}>{values["nav."+item]}</a>')
-            language = "<strong>RU</strong> / EN" if lang == "ru" else "RU / <strong>EN</strong>"
             values["alphabet"] = "cyrillic" if lang == "ru" else "latin"
             values.update(page=key, lang=lang, root=root, title=values[name+".title"],
                           description=values[name+".description"], alternate_url=root+urls[other][key],
-                          alternate_lang=other, language_choice=language, main_links="\n".join(links),
+                          alternate_lang=other, main_links="\n".join(links),
                           footer_links="\n".join(links), detail_type=page.get("detail", ""))
             def fill(markup):
                 return render(markup, values, parts, urls[lang], template)
@@ -145,6 +146,8 @@ def build(output):
             content = fill(read(SOURCE / "pages" / f"{template}.html"))
             widgets = set(WIDGET.findall(content))
             templates = fill(read(parts / "content-card.html")) if widgets else ""
+            if page.get("detail"):
+                templates += fill(read(parts / "gallery.html"))
             if "carousel" in widgets:
                 templates += fill(read(parts / "carousel-component.html"))
             values.update(content=content, widget_templates=templates,
@@ -154,7 +157,7 @@ def build(output):
             documents[url] = fill(shell)
             if TOKEN.search(documents[url]):
                 raise ValueError(f"Остался шаблон в {url}")
-            if not page.get("detail") and key not in {"404", "search", "program-years", "program-career"}:
+            if not page.get("detail") and key not in {"404", "search", "program-detail", "program-years", "program-career"}:
                 plain = re.sub(r"<[^>]*>|{{.*?}}", " ", content, flags=re.S)
                 index[lang].append(dict(id=key, title=html.unescape(values["title"].split(" · ")[0]),
                                         text=" ".join(html.unescape(plain).split())))
@@ -165,7 +168,7 @@ def build(output):
     shutil.copytree(SOURCE / "js", assets / "js", dirs_exist_ok=True)
     for lang in LANGUAGES:
         labels = load(SOURCE / "locales" / f"{lang}.json")["dynamic"]
-        payload = dict(labels=labels, routes=dict(pages=urls, details=details), department=contacts, demo=demo)
+        payload = dict(programCodes=[admissions["applied_code"], admissions["business_code"]], labels=labels, routes=dict(pages=urls, details=details), department=contacts, demo=demo)
         write(assets / f"js/routes-{lang}.js", "Object.assign(ISE, " + json.dumps(payload, ensure_ascii=False) + ");")
         write(assets / f"js/index-{lang}.js", "ISE.index = " + json.dumps(index[lang], ensure_ascii=False) + ";")
     for url, document in documents.items():

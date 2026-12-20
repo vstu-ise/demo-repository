@@ -81,5 +81,9 @@
   "teachers": {
     "id": "teachers",
     "section": "teachers"
+  },
+  "program-detail": {
+    "id": "program-detail",
+    "section": "programs"
   }
 }

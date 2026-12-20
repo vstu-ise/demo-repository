@@ -5,15 +5,38 @@
 
   Object.assign(ISE.widgets, {
     news: {
-      collections: ['news'],
+      collections: ['news', 'newsCategories'],
       setup({ content, href, lang, category }) {
-        const filters = ['', 'news', 'events', 'contests', 'student-projects'];
+        const categories = computed(() => {
+          const names = new Map(['news', 'events', 'contests', 'student-projects'].map(key => [key, category(key, lang)]));
+          for (const item of content.newsCategories) names.set(item.slug, item.name);
+          for (const item of content.news) {
+            const slug = item.categorySlug || item.category;
+            if (slug && !names.has(slug)) names.set(slug, item.categoryName || category(slug, lang));
+          }
+          return names;
+        });
+        const filters = computed(() => ['', ...categories.value.keys()]);
+        const period = ref('');
+        const now = ref(Date.now());
+        const timer = setInterval(() => { now.value = Date.now(); }, 15000);
+        onBeforeUnmount(() => clearInterval(timer));
+        function phase(item) {
+          const start = Date.parse(item.startsAt);
+          const end = Date.parse(item.endsAt);
+          if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return null;
+          if (end < now.value) return 'past';
+          return start > now.value ? 'future' : 'current';
+        }
+        const byCategory = computed(() => sortNews(content.news).filter(item =>
+          !selected.value || item.category === selected.value || item.categorySlug === selected.value));
         const views = ['list', 'calendar'];
         const languageLink = document.querySelector('[data-language]');
         const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
         const isLegacyCalendar = document.body.dataset.page === 'calendar';
         const readParams = () => new URLSearchParams(location.search);
         const selected = ref(readParams().get('category') || '');
+        Vue.watch(selected, () => { period.value = ''; });
         const view = ref(isLegacyCalendar || readParams().get('view') === 'calendar' ? 'calendar' : 'list');
         const calendar = ISE.useCalendar(() => content.news, lang);
 
@@ -110,9 +133,10 @@
           linkFor: key => linkForView('list', key),
           viewLabel: mode => mode === 'calendar' ? ISE.labels.calendar : ISE.labels.list,
           lockResults, resizeResults, releaseResults,
-          filterLabel: key => key ? category(key, lang) : ISE.labels.all,
-          filteredNews: computed(() => sortNews(content.news)
-            .filter(item => !selected.value || item.category === selected.value)),
+          filterLabel: key => key ? categories.value.get(key) : ISE.labels.all,
+          period,
+          unknownDates: computed(() => byCategory.value.some(item => !phase(item))),
+          filteredNews: computed(() => byCategory.value.filter(item => !period.value || phase(item) === period.value)),
         };
       },
     },
@@ -140,3 +164,7 @@
     },
   });
 })();
+
+if (ISE.NewsCarousel) {
+  ISE.widgets['featured-projects'] = { ...ISE.widgets.carousel, collections: ['projects'] };
+}
