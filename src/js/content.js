@@ -1,11 +1,15 @@
 (() => {
-  const { defineComponent, computed } = Vue;
+  const { defineComponent, computed, ref, onMounted } = Vue;
   const { webLink } = ISE.api;
   const translation = (value, lang) => typeof value === 'string' ? value : value?.[lang] ?? value?.ru ?? '';
   const jobTitle = value => (value || '').split('/').map(part => {
     const text = part.trim();
     return text.charAt(0).toUpperCase() + text.slice(1);
   }).join(' / ');
+  const academicCredentials = value => {
+    const [degree, ...title] = value.split('/');
+    return { degree: jobTitle(degree), title: jobTitle(title.join('/')) };
+  };
   const category = id => ISE.labels[id] || id;
   const formatDate = (date, lang) => {
     if (!date) return '';
@@ -19,6 +23,7 @@
   type: String,
   lang: String,
   url: Function,
+  showCover: Boolean,
   priority: {
     type: Boolean,
     default: false
@@ -26,22 +31,48 @@
 },
     template: '#content-card-template',
     setup(props) {
+      const teacherEmail = ref('');
+      onMounted(async () => {
+        if (props.type !== 'teacher' || !ISE.config.apiBase || props.item.email) return;
+        try {
+          teacherEmail.value = await ISE.api.getTeacherEmail(props.item.id);
+        } catch {
+          // A failed profile request must leave the rest of the card available.
+        }
+      });
       return { card: computed(() => {
         const { item, lang, type } = props;
         const title = translation(item.title, lang);
         const isTeacher = type === 'teacher', isNews = type === 'news';
         const action = isNews ? ISE.labels.read : isTeacher ? ISE.labels.more : ISE.labels.view;
         const meta = isNews ? [item.demo && ISE.labels.demo, formatDate(item.date, lang), item.categoryName || category(item.category, lang)]
-          : isTeacher ? [item.demo && ISE.labels.demo, jobTitle(translation(item.position, lang))]
           : [item.categoryName || category(item.category, lang), translation(item.technology, lang)];
         const detail = props.url(detailKey(type, item.id));
-        const synopsis = isTeacher ? jobTitle(item.degree) || translation(item.subjects, lang) : translation(item.summary, lang);
-        const extra = isTeacher ? translation(item.interests, lang) : isNews ? '' : translation(item.client, lang);
-        const image = webLink(item.image);
-        return { title, isTeacher, isNews, action, meta: meta.filter(Boolean).join(' · '),
-          detail, synopsis, extra, image, alt: translation(item.imageAlt, lang) };
+        const synopsis = translation(item.summary, lang);
+        const extra = isNews ? '' : translation(item.client, lang);
+        const credentials = isTeacher ? academicCredentials(translation(item.degree, lang)) : null;
+        const teacherDetails = isTeacher ? [
+          jobTitle(translation(item.position, lang)),
+          credentials.degree,
+          credentials.title,
+          item.email || teacherEmail.value,
+        ].filter(Boolean) : [];
+        const showCover = props.showCover && (isNews || type === 'project');
+        const date = showCover ? formatDate(item.date, lang) : '';
+        const coverCategory = showCover
+          ? item.categoryName || category(item.category, lang)
+          : '';
+
+        const coverMeta = [date, coverCategory].filter(Boolean).join(' · ');
+        let image = isTeacher ? ISE.api.teacherPhoto(item.image) : webLink(item.image);
+
+        if ((isNews || type === 'project') && !image) {
+          image = ISE.api.defaultCover(type, item);
+        }
+        return { title, isTeacher, isNews, showCover, coverMeta, action, demoLabel: item.demo ? ISE.labels.demo : '', meta: meta.filter(Boolean).join(' · '),
+          detail, synopsis, extra, teacherDetails, image, alt: translation(item.imageAlt, lang) };
       }) };
     },
   });
-  Object.assign(ISE, { translation, jobTitle, category, formatDate, ContentCard, widgets: {} });
+  Object.assign(ISE, { translation, jobTitle, academicCredentials, category, formatDate, ContentCard, widgets: {} });
 })();

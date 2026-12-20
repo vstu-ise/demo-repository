@@ -1,8 +1,8 @@
-<section v-if="interestList.length">
+<section class="flow teacher-profile-section" v-if="interestList.length">
   <h2>[[teacher.professional_interests]]</h2>
   <ul><li v-for="interest in interestList" :key="interest">{{ interest }}</li></ul>
 </section>
-<section v-if="detail.item.disciplines?.length">
+<section class="flow teacher-profile-section" v-if="detail.item.disciplines?.length">
   <h2>[[teacher.subjects]]</h2>
   <ul><li v-for="subject in detail.item.disciplines" :key="subject">{{ subject }}</li></ul>
 </section>

@@ -275,6 +275,10 @@
     "subjects_and_professional_interests": "Дисциплины и профессиональные интересы"
   },
   "ui": {
+    "teacher_position": "Должность",
+    "teacher_degree": "Учёная степень",
+    "teacher_academic_title": "Учёное звание",
+    "teacher_email": "Электронная почта",
     "tabs": "Разделы программы",
     "search": "Поиск по сайту",
     "empty": "Ничего не найдено",

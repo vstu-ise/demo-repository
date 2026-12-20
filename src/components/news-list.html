@@ -31,7 +31,15 @@
           <div v-else :key="'list:' + selected + ':' + period" class="news-results-content" data-news-view="list">
             <p v-if="loading && !filteredNews.length" role="status">{{ '[[ui.loading_news]]' }}</p>
             <div v-else-if="filteredNews.length" class="content-grid">
-              <content-card v-for="item in filteredNews" :key="item.id" type="news" :item="item" :lang="lang" :url="href"></content-card>
+              <content-card
+  v-for="item in filteredNews"
+  :key="item.id"
+  type="news"
+  :item="item"
+  :lang="lang"
+  :url="href"
+  show-cover
+></content-card>
             </div>
             <div v-else class="card flow">
               <p>{{ '[[ui.nothing_here_yet_check_back_later_label]]' }}</p>

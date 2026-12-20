@@ -275,6 +275,10 @@
     "subjects_and_professional_interests": "Subjects and professional interests"
   },
   "ui": {
+    "teacher_position": "Position",
+    "teacher_degree": "Academic degree",
+    "teacher_academic_title": "Academic title",
+    "teacher_email": "Email",
     "tabs": "Programme sections",
     "search": "Search the site",
     "empty": "No results",

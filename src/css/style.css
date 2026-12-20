@@ -64,6 +64,16 @@ button:disabled { opacity: .7; cursor: wait; }
 .card-media img { width: 100%; height: 100%; object-fit: cover; }
 .portrait, .card-media.portrait { width: min(100%, 210px); aspect-ratio: 3 / 4; height: auto; object-fit: cover; object-position: center 27%; border-radius: var(--small-radius); }
 .portrait img, .detail-card > .portrait { object-position: center; object-fit: contain; background: var(--tint); }
+.content-card--teacher .portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+[data-widget="teacher-detail"] .detail-card > .portrait {
+  object-fit: cover;
+  object-position: center 25%;
+}
 .photo-placeholder { min-height: 100%; display: grid; place-items: center; padding: 1rem; text-align: center; background: var(--tint); color: var(--muted); font-weight: 600; }
 .detail-card { width: 100%; }
 .detail-card > img:not(.portrait) { max-height: 29rem; border-radius: var(--small-radius); object-fit: contain; align-self: flex-start; }
@@ -296,15 +306,83 @@ html[lang=en] [data-language] span:last-child, html[lang=ru] [data-language] spa
 .menu-toggle[aria-expanded=true] span { transform: scaleX(0); }
 .menu-toggle[aria-expanded=true]::before { transform: rotate(45deg); }
 .menu-toggle[aria-expanded=true]::after { transform: rotate(-45deg); }
-.search-anchor { position: relative; }
-.poisk {
-  position: absolute; z-index: 20; right: 100%; top: -1px; width: min(420px, 100vw - 72px);
-  background: var(--card); color: var(--ink); padding: 0 4px; border: 1px solid var(--line);
-  border-radius: var(--small-radius); box-shadow: var(--button-shadow);
+.search-anchor {
+  position: relative;
+  --search-duration: 600ms;
 }
-.query { display: flex; align-items: center; gap: 8px; color: var(--blue); }
-.query input[type=search] { height: 44px; flex: 1; appearance: none; color: var(--ink); }
+
+#search-toggle {
+  background: transparent;
+  color: var(--blue);
+}
+
+#search-toggle[aria-expanded="true"] {
+  background: var(--blue);
+  color: var(--on-accent);
+  border-radius: 0 var(--small-radius) var(--small-radius) 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #search-toggle[aria-expanded="false"] {
+    transition:
+      background-color 185ms var(--search-duration),
+      color 0s var(--search-duration),
+      border-radius 0s var(--search-duration);
+  }
+
+  #search-toggle[aria-expanded="true"] {
+    transition: none;
+  }
+}
+
+.poisk {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  right: 100%;
+  width: min(360px, calc(100vw - 72px));
+  color: var(--ink);
+}
+
+.query {
+  overflow: clip;
+  border-radius: var(--small-radius) 0 0 var(--small-radius);
+}
+
 .query input::-webkit-search-cancel-button { display: none; }
+
+.query input[type="search"] {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  appearance: none;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-radius: var(--small-radius) 0 0 var(--small-radius);
+}
+
+.query input[type="search"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.query input[type="search"]:focus-visible {
+  /* outline: 2px solid var(--muted);
+  outline-offset: -3px; */
+  outline: none;
+  box-shadow: none;
+}
+
+.poisk ul:not(:empty),
+.poisk p:not([hidden]) {
+  margin-top: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--small-radius);
+}
 .poisk ul { list-style: none; padding: 0; margin: 0; max-height: 36dvh; overflow-y: auto; }
 .poisk a { display: block; padding: 10px; }
 .poisk a:is(:hover,:focus) { background: var(--tint); }
@@ -341,8 +419,61 @@ html[lang=en] [data-language] span:last-child, html[lang=ru] [data-language] spa
 .form [role=alert] { color: var(--error); }
 .form .error { display: block; min-height: 1.4em; margin-top: -6px; color: var(--error); font-weight: 600; }
 .form :is(input,textarea,select):focus { outline: 2px solid var(--field-focus); outline-offset: 2px; }
-.form select { appearance: none; padding-right: 36px; background-image: linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%); background-position: right 21px center,right 15px center; background-size: 6px 6px; background-repeat: no-repeat; cursor: pointer; }
-.form select option { color: var(--ink); background: var(--card); }
+.feedback-topic {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.form .feedback-topic-select {
+  background: var(--card);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form .feedback-topic-select:hover:not([aria-invalid="true"]) {
+  border-color: var(--blue);
+}
+
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  .feedback-topic-select,
+  .feedback-topic-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .feedback-topic-select::picker(select) {
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: none;
+    margin-block-start: 4px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--small-radius);
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--button-shadow);
+  }
+
+  .feedback-topic-select::picker-icon {
+    color: var(--blue);
+  }
+
+  .feedback-topic-select option {
+    min-height: 44px;
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: var(--small-radius);
+    font-weight: 500;
+  }
+
+  .feedback-topic-select option:disabled {
+    display: none;
+  }
+
+  .feedback-topic-select option:is(:hover, :focus-visible, :checked) {
+    background: var(--tint);
+    color: var(--blue);
+  }
+}
 .detail-card h2 { font-size: 1.25rem; text-transform: none; }
 .detail-card li { overflow-wrap: anywhere; }
 
@@ -350,7 +481,15 @@ html[lang=en] [data-language] span:last-child, html[lang=ru] [data-language] spa
 .calendar-days button { position: relative; white-space: nowrap; padding: 0; }
 .calendar-days button span { position: absolute; bottom: -3px; left: 50%; transform: translateX(-50%); }
 .calendar-controls h2 { font-size: clamp(1rem,3vw,1.5rem); min-height: 2.5em; display: grid; align-content: center; }
-.calendar-events { height: 19rem; overflow: auto; }
+.calendar-events { min-height: 19rem; }
+.calendar-event-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--small-radius);
+  overflow: hidden;
+  background: var(--tint);
+}
+.calendar-event-cover img { width: 100%; height: 100%; object-fit: cover; }
 .calendar-events > * { flex-shrink: 0; }
 .notice-body p { white-space: pre-line; line-height: 1.6; overflow: hidden; transition: max-height .2s; }
 .notice-body button { margin-top: 10px; }
@@ -383,12 +522,166 @@ html:has(.viewer[open]) { overflow: hidden; }
 .main p { text-wrap: pretty; }
 .main h3.tekst { font-size: 1.3125rem; line-height: 1.3; }
 
-.access-toggle[aria-pressed=true] path { fill: currentColor; }
-.access-toggle[aria-pressed=true] circle { fill: var(--on-accent); }
+.access-toggle[aria-pressed="true"] {
+  background-color: var(--blue);
+  color: var(--on-accent);
+}
 .faculty-info { display: flex; flex-direction: column; align-items: start; gap: 8px; align-self: stretch; }
+.faculty-details { display: grid; gap: 4px; overflow-wrap: anywhere; }
 .faculty-info p { line-height: 1.45; color: var(--muted); }
 .faculty-info .button { margin-top: auto; }
 [data-widget="teacher-detail"] .detail-text h2 { font-size: 1.375rem; }
 [data-widget="teacher-detail"] .detail-text section { width: 100%; border-top: 1px solid var(--line); padding-top: 16px; }
 [data-widget="teacher-detail"] ul { margin: 10px 0 0; padding-left: 1.2em; }
 [data-widget="teacher-detail"] li + li { margin-top: 6px; }
+.teacher-profile,
+.teacher-profile-card,
+.teacher-profile-section {
+  width: 100%;
+}
+
+.teacher-profile,
+.teacher-profile-card {
+  gap: 20px;
+}
+
+.teacher-profile-card {
+  padding: clamp(20px, 3vw, 36px);
+}
+
+.teacher-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.teacher-profile-sidebar {
+  width: 100%;
+  gap: 18px;
+}
+
+.teacher-profile-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: var(--small-radius);
+}
+
+.teacher-profile-name {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1.2;
+}
+
+.teacher-profile-info {
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.teacher-profile-info p > strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.teacher-profile-info a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  overflow-wrap: anywhere;
+}
+
+.teacher-page {
+  width: 100%;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.teacher-profile-section {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+
+.teacher-profile-section h2 {
+  font-size: 1.375rem;
+  color: var(--ink);
+}
+
+.teacher-profile-section p,
+.teacher-profile-section ul {
+  max-width: 75ch;
+}
+
+@media (max-width: 700px) {
+  .teacher-profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .teacher-profile-photo {
+    width: min(100%, 210px);
+  }
+}
+
+.teacher-profile-section :is(p, li) {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.teacher-profile-section {
+  gap: 8px;
+}
+
+[data-widget="teacher-detail"] .teacher-profile-section ul {
+  margin-block: 0;
+}
+
+[data-widget="teacher-detail"] .teacher-profile-section li + li {
+  margin-top: 8px;
+}
+
+.content-grid > .content-card--with-cover {
+  height: auto;
+  min-height: 0;
+  gap: 12px;
+}
+
+.content-card--with-cover .card-media {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.content-card--with-cover .card-title,
+.content-card--with-cover .card-meta {
+  min-height: 0;
+}
+/* Open news article with a landscape cover above the text. */
+.news-article {
+  align-self: center;
+  width: min(100%, 900px);
+  margin-inline: auto;
+}
+
+.news-article .detail-card:has(.gallery) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.news-article .gallery .photo,
+.detail-cover-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: none;
+  border-radius: var(--small-radius);
+  overflow: hidden;
+}
+
+.news-article .gallery .photo img,
+.detail-cover-placeholder img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

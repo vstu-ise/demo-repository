@@ -18,6 +18,8 @@
     calendarMonth.value = new Date(calendarMonth.value.getFullYear(), calendarMonth.value.getMonth()+direction, 1);
     selectedDay.value = 1;
     }
-    return { monthLabel, days, weekdays, firstWeekday, selectedDay, dateLabel, eventDays, dayEvents, shiftMonth };
+    const defaultEventCover = ISE.api.webLink('assets/images/default-oblozhka-meropriyatie.jpg');
+    const eventCover = event => ISE.api.webLink(event.image) || defaultEventCover;
+    return { monthLabel, days, weekdays, firstWeekday, selectedDay, dateLabel, eventDays, dayEvents, shiftMonth, eventCover };
   };
 })();

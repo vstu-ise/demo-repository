@@ -1,7 +1,10 @@
     <div class="widget" data-widget="[[detail_type]]-detail" v-cloak>
       [[include load-error.html]]
       <template v-if="detail">
-        <article class="flow">
+        <article
+          class="flow"
+          :class="{ 'news-article': detail.type === 'news' && !String(detail.item.id).startsWith('event-') && !detail.item.eventDate }"
+        >
           <div class="page-intro flow">
             <h1>{{ localized(detail.item.title) }}</h1>
             [[local detail-meta]]
@@ -9,6 +12,9 @@
           <div class="card flow detail-card">
             <img v-if="detail.type === 'teacher' && detail.item.image" class="portrait" :src="detail.item.image" :alt="localized(detail.item.title)">
             <photo-gallery v-else-if="detail.type !== 'teacher' && (detail.item.image || detail.item.photos?.length)" :item="detail.item" :key="detail.item.id"></photo-gallery>
+            <div v-else-if="detail.coverPlaceholder" class="detail-cover-placeholder">
+              <img :src="detail.coverPlaceholder" alt="">
+            </div>
             <div class="flow detail-text">
             [[local detail-before]]
             <p v-if="detail.item.summary">{{ localized(detail.item.summary) }}</p>
