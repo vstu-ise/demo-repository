@@ -24,16 +24,21 @@
     </section>
     <div class="blok gap-20">
       <h2 class="tekst size-34 w-700 tight tone-ink zagolovok">[[students.learning_resources]]</h2>
-      <div class="content-grid portals">
-        <a class="card flow portal" href="https://eos2.vstu.ru/"><strong>[[ui.account]] ↗</strong><span>[[students.eos_description]]</span></a>
-        <a class="card flow portal" href="https://www.vstu.ru/student/raspisaniya/"><strong>[[students.timetable]] ↗</strong><span>[[students.schedule_description]]</span></a>
-      </div>
       <div class="widget flow" data-widget="resources" v-cloak>
         [[include load-error.html]]
-        <article class="card flow portal" v-for="item in content.resources" :key="item.id">
-          <a v-if="item.url" :href="item.url"><strong>{{ item.title }} ↗</strong></a>
-          <strong v-else>{{ item.title }}</strong>
-          <span v-if="item.body">{{ item.body }}</span>
-        </article>
+        <div v-if="apiResourcesEnabled && content.resources.length" class="student-resource-grid">
+          <article class="card student-resource" v-for="item in content.resources" :key="item.id">
+            <h3 class="student-resource-title">{{ item.title }}</h3>
+            <p v-if="item.body">{{ item.body }}</p>
+            <a
+              v-if="item.url"
+              class="button primary student-resource-link"
+              :href="item.url"
+              :aria-label="'[[students.open_resource]] ' + item.title"
+            >
+              [[students.open_resource]] <span aria-hidden="true">↗</span>
+            </a>
+          </article>
+        </div>
       </div>
     </div>

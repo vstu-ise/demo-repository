@@ -1,25 +1,63 @@
     <div class="widget" data-widget="[[detail_type]]-detail" v-cloak>
       [[include load-error.html]]
       <template v-if="detail">
-        <article
-          class="flow"
-          :class="{ 'news-article': detail.type === 'news' && !String(detail.item.id).startsWith('event-') && !detail.item.eventDate }"
-        >
+        <article v-if="detail.type === 'news' || detail.type === 'project'" class="flow news-article">
+          <div class="card news-article-layout">
+            <div class="news-article-media">
+              <photo-gallery
+                v-if="detail.slides.length"
+                :item="detail.item"
+                :slides="detail.slides"
+                :key="detail.item.id"
+              ></photo-gallery>
+              <div v-else-if="detail.coverPlaceholder" class="detail-cover-placeholder">
+                <img :src="detail.coverPlaceholder" alt="">
+              </div>
+            </div>
+
+            <header class="flow news-article-heading">
+              <h1>{{ localized(detail.item.title) }}</h1>
+              [[local detail-meta]]
+              <div v-if="detail.eventTimes?.length" class="flow news-event-times">
+                <p v-for="time in detail.eventTimes" :key="time.label">
+                  <strong>{{ time.label }}:</strong>&nbsp;<time :datetime="time.datetime || undefined">{{ time.text }}</time>
+                </p>
+              </div>
+              <p v-if="detail.item.projectCategoryName" class="news-article-project-category">
+                <strong>[[article.project_category]]:</strong>
+                {{ localized(detail.item.projectCategoryName) }}
+              </p>
+              <p v-if="localized(detail.item.summary)" class="news-article-summary">
+                {{ localized(detail.item.summary) }}
+              </p>
+            </header>
+          </div>
+
+          <div
+            v-if="detail.type === 'project' || localized(detail.item.venue) || paragraphs(detail.item.body).length"
+            class="card flow news-article-text"
+          >
+            [[local detail-before]]
+            <p v-for="(paragraph, index) in paragraphs(detail.item.body)" :key="index">{{ paragraph }}</p>
+            [[local detail-after]]
+          </div>
+        </article>
+        <article v-else class="flow">
           <div class="page-intro flow">
             <h1>{{ localized(detail.item.title) }}</h1>
             [[local detail-meta]]
           </div>
           <div class="card flow detail-card">
             <img v-if="detail.type === 'teacher' && detail.item.image" class="portrait" :src="detail.item.image" :alt="localized(detail.item.title)">
-            <photo-gallery v-else-if="detail.type !== 'teacher' && (detail.item.image || detail.item.photos?.length)" :item="detail.item" :key="detail.item.id"></photo-gallery>
+            <photo-gallery v-else-if="detail.slides.length" :item="detail.item" :slides="detail.slides" :key="detail.item.id"></photo-gallery>
             <div v-else-if="detail.coverPlaceholder" class="detail-cover-placeholder">
               <img :src="detail.coverPlaceholder" alt="">
             </div>
             <div class="flow detail-text">
-            [[local detail-before]]
-            <p v-if="detail.item.summary">{{ localized(detail.item.summary) }}</p>
-            <p v-for="paragraph in paragraphs(detail.item.body)" :key="paragraph">{{ paragraph }}</p>
-            [[local detail-after]]
+              [[local detail-before]]
+              <p v-if="detail.item.summary">{{ localized(detail.item.summary) }}</p>
+              <p v-for="(paragraph, index) in paragraphs(detail.item.body)" :key="index">{{ paragraph }}</p>
+              [[local detail-after]]
             </div>
           </div>
         </article>

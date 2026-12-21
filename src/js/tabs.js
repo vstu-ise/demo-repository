@@ -7,10 +7,13 @@
   ISE.widgets.catalog = {
     collections: ['catalog'],
     setup({ content }) {
-      const extra = Vue.computed(() => content.catalog.filter(course =>
-        !ISE.programCodes.includes(course.code) ||
-        content.catalog.some(other => other.code === course.code && other.slug !== course.slug)));
-      return { extra };
+      const fullCatalog = document.body.dataset.page === 'programs';
+      const extra = Vue.computed(() => fullCatalog
+        ? content.catalog
+        : content.catalog.filter(course =>
+          !ISE.programCodes.includes(course.code) ||
+          content.catalog.some(other => other.code === course.code && other.slug !== course.slug)));
+      return { extra, fullCatalog };
     },
   };
   ISE.widgets['programme-sections'] = {
@@ -90,7 +93,7 @@
       }
 
       selectSection(initial);
-      return { program, years, custom: document.body.dataset.page === "program-detail", section, displayedSection, selectSection, onTabKey, lockHeight, fitHeight, unlockHeight };
+      return { program, years, section, displayedSection, selectSection, onTabKey, lockHeight, fitHeight, unlockHeight };
     },
   };
 })();

@@ -1,1 +1,4 @@
+<p v-if="detail.item.date || detail.item.categoryName || detail.item.category">
+  {{ [formatDate(detail.item.date, lang), detail.item.categoryName || category(detail.item.category, lang)].filter(Boolean).join(' · ') }}
+</p>
 <p v-if="detail.item.technology">{{ localized(detail.item.technology) }}</p>

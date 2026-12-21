@@ -30,15 +30,29 @@
     const detail = computed(() => {
       const item = content[collection].find(record => record.id === id);
       if (!item) return null;
-        const image = type === 'teacher'
-          ? ISE.api.teacherPhoto(item.image)
-          : ISE.api.webLink(item.image);
-
-        const coverPlaceholder = (type === 'news' || type === 'project') && !image && !item.photos?.length
-        ? ISE.api.defaultCover(type, item)
-        : '';
-      return { type, item: { ...item, image }, coverPlaceholder };
-      });
+      const image = type === 'teacher'
+        ? ISE.api.teacherPhoto(item.image)
+        : ISE.api.webLink(item.image);
+      const usesMedia = type === 'news' || type === 'project';
+      const slides = usesMedia ? ISE.api.publicationMedia({ ...item, image }) : [];
+      const coverPlaceholder = usesMedia && !slides.length ? ISE.api.defaultCover(type, item) : '';
+      const eventTimes = [];
+      const isEvent = item.category === 'events' || item.categorySlug === 'events' || Boolean(item.eventDate) || String(item.id).startsWith('event-');
+      if (type === 'news' && isEvent) {
+        const formatter = new Intl.DateTimeFormat(lang, {
+          dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Volgograd',
+        });
+        for (const [label, value] of [[ISE.labels.event_start, item.startsAt], [ISE.labels.event_end, item.endsAt]]) {
+          const time = Date.parse(value);
+          if (Number.isFinite(time)) eventTimes.push({ label, datetime: value, text: formatter.format(time) });
+        }
+        if (!eventTimes.some(time => time.label === ISE.labels.event_start) && item.eventDate) {
+          const text = [formatDate(item.eventDate, lang), item.time].filter(Boolean).join(' · ');
+          if (text) eventTimes.unshift({ label: ISE.labels.event_start, text });
+        }
+      }
+      return { type, item: { ...item, image }, slides, coverPlaceholder, eventTimes };
+    });
     watch(detail, value => {
       if (value) document.title = localized(value.item.title) + ' · ' + ISE.labels.department;
     }, { immediate: true });

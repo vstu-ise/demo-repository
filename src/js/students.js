@@ -35,6 +35,9 @@
           .filter(item => item.forStudents || item.category === 'student-projects' || item.id === 'note').slice(0, 3)),
       }),
     },
-    resources: { collections: config => config.enableResources ? ['resources'] : [] },
+    resources: {
+      collections: config => config.enableResources ? ['resources'] : [],
+      setup: () => ({ apiResourcesEnabled: Boolean(ISE.config.apiBase && ISE.config.enableResources) }),
+    },
   });
 })();

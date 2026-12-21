@@ -1,6 +1,6 @@
 <section v-if="relatedNews.length" class="flow">
         <h2>[[article.related_news]]</h2>
         <div class="content-grid related-grid">
-          <content-card v-for="item of relatedNews" :key="item.id" type="news" :item="item" :lang="lang" :url="href"></content-card>
+          <content-card v-for="item of relatedNews" :key="item.id" type="news" :item="item" :lang="lang" :url="href" show-cover></content-card>
         </div>
       </section>

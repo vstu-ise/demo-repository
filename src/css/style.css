@@ -659,29 +659,93 @@ html:has(.viewer[open]) { overflow: hidden; }
 .content-card--with-cover .card-meta {
   min-height: 0;
 }
-/* Open news article with a landscape cover above the text. */
-.news-article {
-  align-self: center;
-  width: min(100%, 900px);
-  margin-inline: auto;
+/* Summary and full text are separate blocks on publication pages. */
+.news-article,
+.news-article > .card { width: 100%; }
+
+.news-article { gap: clamp(14px, 2vw, 24px); }
+
+.news-article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, min(46%, 540px)) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(14px, 2vw, 24px);
 }
 
-.news-article .detail-card:has(.gallery) {
-  grid-template-columns: minmax(0, 1fr);
+.news-article-heading { gap: 10px; }
+.news-article-heading h1 {
+  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  line-height: 1.15;
 }
+.news-article-heading p { color: var(--muted); }
+.news-event-times { gap: 4px; }
+.news-article-heading .news-article-summary { color: var(--ink); white-space: pre-line; }
+.news-article-text p { width: 100%; max-width: none; white-space: pre-line; }
 
-.news-article .gallery .photo,
+.news-article-media .photo,
+.gallery-video,
 .detail-cover-placeholder {
+  display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   max-height: none;
   border-radius: var(--small-radius);
   overflow: hidden;
+  background: var(--tint);
 }
 
-.news-article .gallery .photo img,
-.detail-cover-placeholder img {
-  width: 100%;
-  height: 100%;
+.gallery-video { object-fit: contain; background: #111827; }
+.detail-cover-placeholder img { width: 100%; height: 100%; object-fit: cover; }
+.news-article-media .detail-cover-placeholder img { object-fit: contain; }
+
+.gallery .gallery-controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.gallery-controls button:first-child { justify-self: start; }
+.gallery-controls button:last-child { justify-self: end; }
+.large-text .news-article-layout { grid-template-columns: minmax(0, 1fr); }
+.news-article-media .photo img.is-portrait {
   object-fit: cover;
+  object-position: center;
+}
+@media (max-width: 760px) {
+  .news-article-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.partnership-contact-button {
+  margin-top: auto;
+}
+.student-resource-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.student-resource {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: clamp(14px, 1.8vw, 22px);
+}
+.student-resource-title {
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+.student-resource-link {
+  min-height: 44px;
+  margin-top: auto;
+  padding: 6px 12px;
+  gap: 6px;
+}
+.student-resource p { color: var(--muted); }
+
+@media (max-width: 760px) {
+  .student-resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 440px) {
+  .student-resource-grid { grid-template-columns: minmax(0, 1fr); }
 }

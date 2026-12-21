@@ -45,6 +45,7 @@
     "contacts": "Contacts"
   },
   "article": {
+    "project_category": "Student project category",
     "title": "Open Day · ISE Department",
     "description": "Department of Information Systems in Economics, VSTU",
     "back_to_news": "← Back to news",
@@ -239,6 +240,7 @@
     "no_results_try_different_keywords": "No results. Try different keywords"
   },
   "students": {
+    "open_resource": "Open resource",
     "eos_description": "Sign in to the VSTU online learning environment.",
     "schedule_description": "View class schedules on the university website.",
     "title": "Students · ISE Department",
@@ -345,6 +347,8 @@
     "projects_carousel": "Project carousel"
   },
   "dynamic": {
+    "event_start": "Starts",
+    "event_end": "Ends",
     "semester": "Semester",
     "demo": "DEMO",
     "read": "Read →",

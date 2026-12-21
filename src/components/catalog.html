@@ -9,4 +9,5 @@
       <a class="button" :href="href('program-detail') + '?slug=' + encodeURIComponent(course.slug)">[[applicants.learn_more]]</a>
     </article>
   </div>
+  <p v-else-if="fullCatalog && !loading && !loadError">[[dynamic.no_data]]</p>
 </div>
