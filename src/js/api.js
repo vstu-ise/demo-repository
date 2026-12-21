@@ -3,7 +3,8 @@
   const { root } = ISE.navigation;
   const webLink = image => {
     if (typeof image !== 'string' || !image.trim()) return '';
-    if (/^assets\/images\/[\w.-]+$/.test(image)) return root + image;
+    const localImage = image.match(/^(?:\.\.\/)*(assets\/images\/[\w.-]+)$/);
+    if (localImage) return root + localImage[1];
     try {
       const url = new URL(image, new URL(config.apiBase || location.href, location.href));
       return /^(https?:)$/.test(url.protocol) ? url.href : '';
@@ -25,6 +26,23 @@
       ? images[category]
       : isEvent ? images.events : 'default-oblozhka-drugoe.jpg';
     return webLink('assets/images/' + filename);
+  }
+  function publicationMedia(item) {
+    const attachments = Array.isArray(item.media) ? item.media : [];
+    const photos = Array.isArray(item.photos) ? item.photos : [];
+    const candidates = [
+      { type: 'image', url: item.image },
+      ...attachments,
+      ...photos.map(url => ({ type: 'image', url })),
+    ];
+    const slides = new Map();
+    for (const entry of candidates) {
+      if (entry?.type !== 'image' && entry?.type !== 'video') continue;
+      const src = webLink(entry.url);
+      if (!src || slides.has(src)) continue;
+      slides.set(src, { type: entry.type, src, poster: webLink(entry.poster), alt: entry.alt });
+    }
+    return [...slides.values()];
   }
   function apiUrl(path) { return config.apiBase.replace(/\/$/, '') + path; }
   const paths = {
@@ -70,6 +88,8 @@
       category: key === 'events' && row.category?.slug !== 'contests' ? 'events' : row.category?.slug || 'news',
       categorySlug: row.category?.slug, categoryName: row.category?.name, startsAt: row.starts_at, endsAt: row.ends_at,
       image: webLink(row.photo || row.cover), imageAlt: row.title || row.full_name,
+      media: row.media, photos: row.photos,
+      projectCategoryName: row.project_category?.name,
       url: webLink(row.file || row.url || row.demo_url || row.repository_url),
       date: row.published_at || row.created_at, demo: row.is_demo,
       eventDate: date && date.toLocaleDateString('sv-SE', zone),
@@ -136,5 +156,5 @@
     });
     if (!response.ok) throw new Error('HTTP ' + response.status);
   }
-  ISE.api = { defaultCover, getCollection, getTeacherEmail, sendFeedback, webLink, teacherPhoto };
+  ISE.api = { defaultCover, publicationMedia, getCollection, getTeacherEmail, sendFeedback, webLink, teacherPhoto };
 })();

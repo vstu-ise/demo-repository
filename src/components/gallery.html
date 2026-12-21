@@ -1,17 +1,37 @@
 <template id="gallery-template">
-  <div class="gallery" @touchstart.passive="touch = $event.touches[0].clientX"
-    @touchend.passive="swipe" @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
-    <button class="photo" type="button" aria-label="[[ui.zoom]]" @click="$refs.viewer.showModal()">
-      <img :src="photos[index]" :alt="alt">
+  <div class="gallery" role="group" :aria-label="title"
+    @touchstart.passive="startSwipe" @touchend.passive="finishSwipe" @keydown="onKeydown">
+    <video
+      v-if="active.type === 'video'"
+      :key="active.src"
+      ref="video"
+      class="gallery-video"
+      :src="active.src"
+      :poster="active.poster || undefined"
+      :aria-label="alt"
+      controls
+      playsinline
+      preload="metadata"
+    ></video>
+    <button v-else class="photo" type="button" aria-label="[[ui.zoom]]" @click="$refs.viewer.showModal()">
+      <img
+        :key="active.src"
+        :src="active.src"
+        :alt="alt"
+        @load="$event.currentTarget.classList.toggle(
+          'is-portrait',
+          $event.currentTarget.naturalHeight > $event.currentTarget.naturalWidth
+        )"
+      >
     </button>
-    <div v-if="photos.length > 1" class="actions">
-      <button class="button" aria-label="[[ui.prev]]" @click="step(-1)">←</button>
-      <span aria-live="polite">{{ index + 1 }} / {{ photos.length }}</span>
-      <button class="button" aria-label="[[ui.next]]" @click="step(1)">→</button>
+    <div v-if="slides.length > 1" class="actions gallery-controls">
+      <button class="button" type="button" aria-label="[[ui.prev]]" @click="step(-1)">←</button>
+      <span aria-live="polite">{{ index + 1 }} / {{ slides.length }}</span>
+      <button class="button" type="button" aria-label="[[ui.next]]" @click="step(1)">→</button>
     </div>
-    <dialog ref="viewer" class="viewer" :aria-label="alt" @click.self="$refs.viewer.close()">
-      <button autofocus class="button" aria-label="[[ui.close]]" @click="$refs.viewer.close()">✕</button>
-      <img :src="photos[index]" :alt="alt">
+    <dialog v-if="active.type === 'image'" ref="viewer" class="viewer" :aria-label="alt" @click.self="$refs.viewer.close()">
+      <button autofocus class="button" type="button" aria-label="[[ui.close]]" @click="$refs.viewer.close()">✕</button>
+      <img :src="active.src" :alt="alt">
     </dialog>
   </div>
 </template>

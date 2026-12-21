@@ -1,7 +1,7 @@
-    <div class="widget programme-sections" data-widget="programme-sections">
+    <div class="widget programme-sections" data-widget="programme-sections" v-cloak>
     [[include load-error.html]]
     <p v-if="loading" role="status">[[ui.loading]]</p>
-    <header v-if="custom" class="flow">
+    <header class="flow">
       <h1>{{ program?.title || '[[program-detail.title]]' }}</h1>
       <template v-if="program">
         <p>{{ [program.code, program.degree_display, program.study_form, program.duration].filter(Boolean).join(' · ') }}</p>
@@ -9,7 +9,7 @@
       </template>
       <p v-else-if="!loading && !loadError">[[dynamic.no_data]]</p>
     </header>
-    <div class="blok ryad gap-8 programme-tabs" role="tablist" aria-label="[[ui.tabs]]" @keydown="onTabKey">
+    <div v-if="program" class="blok ryad gap-8 programme-tabs" role="tablist" aria-label="[[ui.tabs]]" @keydown="onTabKey">
       <a class="blok fon pad-btn radius-8 ssylka knopka" href="#skills" id="programme-tab-skills" role="tab" data-section="skills" aria-controls="programme-panel" :aria-selected="section === 'skills'" :tabindex="section === 'skills' ? 0 : -1" @click.prevent="selectSection('skills')">
         <p class="tekst size-14 w-700 normal">[[applied-informatics.what_you_will_learn]]</p>
       </a>
@@ -20,14 +20,13 @@
         <p class="tekst size-14 w-700 normal">[[applied-informatics.career_paths]]</p>
       </a>
     </div>
-      <div id="programme-panel" class="programme-panel" role="tabpanel"
+      <div v-if="program" id="programme-panel" class="programme-panel" role="tabpanel"
         :aria-labelledby="'programme-tab-' + displayedSection" tabindex="0">
         <transition name="programme-fade" mode="out-in" @before-leave="lockHeight"
           @enter="fitHeight" @after-enter="unlockHeight" @enter-cancelled="unlockHeight">
           <div v-if="section === 'skills'" key="skills" class="programme-pane" data-section="skills">
             <div v-if="program?.competences?.length" class="card flow"><p v-for="item in program.competences" :key="item.id">{{ item.description }}</p></div>
-            <p v-else-if="custom">[[dynamic.no_data]]</p>
-            <div v-else>[[local skills]]</div>
+            <p v-else>[[dynamic.no_data]]</p>
           </div>
           <div v-else-if="section === 'subjects'" key="subjects" class="programme-pane" data-section="subjects">
             <div v-if="program?.disciplines?.length" class="blok ryad setka columns-2 gap-16">
@@ -36,13 +35,11 @@
                 <p>{{ Array.from(names).join(", ") }}</p>
               </div>
             </div>
-            <p v-else-if="custom">[[dynamic.no_data]]</p>
-            <div v-else>[[local subjects]]</div>
+            <p v-else>[[dynamic.no_data]]</p>
           </div>
           <div v-else-if="section === 'careers'" key="careers" class="programme-pane" data-section="careers">
             <div v-if="program?.career_prospects" class="card flow"><p>{{ program.career_prospects }}</p></div>
-            <p v-else-if="custom">[[dynamic.no_data]]</p>
-            <div v-else>[[local careers]]</div>
+            <p v-else>[[dynamic.no_data]]</p>
           </div>
         </transition>
       </div>
