@@ -2,8 +2,7 @@
   const { computed } = Vue;
   Object.assign(ISE.widgets, {
     admission: {
-      collections: config => config.apiBase && ISE.navigation.lang === 'ru' ? ['admission'] : [],
-      setup: () => ({ enabled: Boolean(ISE.config.apiBase) && ISE.navigation.lang === 'ru' }),
+      collections: config => config.apiBase ? ['admission'] : [],
     },
     'student-news': {
       directives: {
@@ -34,6 +33,9 @@
         studentNews: computed(() => ISE.config.apiBase ? (content.announcements || []) : ISE.sortNews(content.news)
           .filter(item => item.forStudents || item.category === 'student-projects' || item.id === 'note').slice(0, 3)),
       }),
+    },
+    documents: {
+      collections: config => config.apiBase ? ['documents'] : [],
     },
     resources: {
       collections: config => config.enableResources ? ['resources'] : [],

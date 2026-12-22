@@ -4,10 +4,15 @@
   const toggles = [...document.querySelectorAll('[data-access]')];
   const sizes = [...panel.querySelectorAll('[data-size]')];
   const colours = [...panel.querySelectorAll('[data-colour]')];
-  const autoplay = panel.querySelector('input[type="checkbox"]');
-  const defaults = { access: false, scale: 100, theme: 'light', newsAutoplay: true };
-  let prefs = { ...defaults };
-  try { Object.assign(prefs, JSON.parse(localStorage.getItem('ise-accessibility'))); } catch {}
+  const prefs = { access: false, scale: 100, theme: 'light' };
+  try {
+    const saved = JSON.parse(localStorage.getItem('ise-accessibility'));
+    if (saved) {
+      prefs.access = saved.access === true;
+      prefs.scale = saved.scale;
+      prefs.theme = saved.theme;
+    }
+  } catch {}
   if (!sizes.some(button => Number(button.dataset.size) === prefs.scale)) prefs.scale = 100;
   if (!colours.some(button => button.dataset.colour === prefs.theme)) prefs.theme = 'light';
   function apply() {
@@ -16,7 +21,6 @@
     if (prefs.access) root.dataset.theme = prefs.theme;
     else delete root.dataset.theme;
     panel.hidden = !prefs.access;
-    autoplay.checked = prefs.newsAutoplay;
     for (const button of toggles) button.setAttribute('aria-pressed', Boolean(prefs.access));
     for (const button of sizes) button.setAttribute('aria-pressed', Number(button.dataset.size) === prefs.scale);
     for (const button of colours) button.setAttribute('aria-pressed', button.dataset.colour === prefs.theme);
@@ -29,7 +33,6 @@
   });
   for (const button of sizes) button.addEventListener('click', () => { prefs.scale = Number(button.dataset.size); apply(); });
   for (const button of colours) button.addEventListener('click', () => { prefs.theme = button.dataset.colour; apply(); });
-  autoplay.addEventListener('change', () => { prefs.newsAutoplay = autoplay.checked; apply(); });
   ISE.preferences = prefs;
   apply();
 })();

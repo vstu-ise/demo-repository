@@ -8,7 +8,9 @@
         <div class="calendar-days">
           <span v-for="day of weekdays" :key="day" class="calendar-weekday" aria-hidden="true">{{ day }}</span>
           <span v-for="offset of firstWeekday" :key="'spacer'+offset" class="calendar-spacer" aria-hidden="true"></span>
-          <button v-for="day of days" :key="day" type="button" :aria-current="selectedDay === day ? 'date' : undefined" :aria-label="dateLabel(day)" @click="selectedDay = day">{{ day }}<span v-if="eventDays.has(day)" aria-hidden="true"> •</span></button>
+          <button v-for="day of days" :key="day" type="button" :class="{ 'has-events': eventDays.has(day) }"
+            :aria-pressed="selectedDay === day" :aria-label="dateLabel(day) + (eventDays.has(day) ? ', [[ui.has_events]]' : '')"
+            @click="selectedDay = day">{{ day }}</button>
         </div>
       </section>
       <section class="flow calendar-events" aria-live="polite">
@@ -18,7 +20,7 @@
             <div class="calendar-event-cover">
               <img :src="eventCover(event)" alt="" loading="lazy" decoding="async">
             </div>
-            <p>{{ event.time }}<template v-if="event.demo"> · {{ '[[ui.demo_event]]' }}</template></p>
+            <p>{{ event.eventDate === dayKey(selectedDay) ? event.time : dateLabel(selectedDay) }}<template v-if="event.demo"> · {{ '[[ui.demo_event]]' }}</template></p>
             <h3>{{ localized(event.title) }}</h3>
             <p>{{ localized(event.venue) }}</p>
             <a class="button" :href="href('news:' + event.id)">{{ '[[ui.learn_more]]' }}</a>

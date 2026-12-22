@@ -1,9 +1,13 @@
-<section class="flow" data-widget="admission" v-cloak v-show="enabled">
-  [[include load-error.html]]
-  <p v-if="loading" role="status">[[ui.loading]]</p>
-  <article v-for="(item, index) in content.admission" :key="index" class="card flow">
-    <h3>{{ item.title }}</h3>
-    <p>{{ item.content || item.description }}</p>
-    <a v-if="item.url" class="button" :href="item.url">{{ item.title }} ↗</a>
-  </article>
-</section>
+<div class="widget" data-widget="admission" v-cloak>
+  <p v-if="loadError" class="notice" role="status">[[guide.admission_error]]
+    <button class="button" type="button" @click="refresh">[[text.retry]]</button>
+  </p>
+  <p v-else-if="loading" role="status">[[ui.loading]]</p>
+  <div v-else-if="content.admission.length" class="flow">
+    <article v-for="(item, index) in content.admission" :key="index" class="card flow">
+      <h3 v-if="item.title && !item.url">{{ item.title }}</h3>
+      <p v-if="item.text" class="guide-text">{{ item.text }}</p>
+      <a v-if="item.url" class="button" :href="item.url">{{ item.title || '[[ui.open]]' }} ↗</a>
+    </article>
+  </div>
+</div>

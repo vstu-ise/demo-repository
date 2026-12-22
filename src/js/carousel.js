@@ -1,12 +1,12 @@
 (() => {
   const { defineComponent, ref, computed, watch, nextTick, onMounted, onBeforeUnmount } = Vue;
-  const { config, translation, ContentCard } = ISE;
+  const { translation, ContentCard } = ISE;
   const NewsCarousel = defineComponent({
     components: { ContentCard },
-    props: { type: { type: String, default: 'news' }, items: Array, lang: String, url: Function, autoplay: Boolean, single: Boolean },
+    props: { type: { type: String, default: 'news' }, items: Array, lang: String, url: Function, single: Boolean },
     template: '#carousel-template',
     setup(props) {
-      const hover = ref(false), focus = ref(false), edge = ref(null), start = ref(null);
+      const start = ref(null);
       const active = ref(0), direction = ref(0), announcement = ref('');
       let nextIndex = 0, queuedDirection = 0, slideTimeout;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,14 +23,14 @@
         viewportWidth.value = window.innerWidth;
         finishStep();
       }
-      function step(delta, automatic = false) {
+      function step(delta) {
         if (props.items.length < 2) return;
         if (direction.value) {
-          if (!automatic) queuedDirection = delta;
+          queuedDirection = delta;
           return;
         }
         nextIndex = (active.value + delta + props.items.length) % props.items.length;
-        if (!automatic) announcement.value = translation(props.items[nextIndex].title, props.lang);
+        announcement.value = translation(props.items[nextIndex].title, props.lang);
         if (reduced.matches) {
           active.value = nextIndex;
           return;
@@ -47,13 +47,6 @@
         queuedDirection = 0;
         if (queued) nextTick(() => step(queued));
       }
-      function trackPointer(event) {
-        if (event.pointerType !== 'mouse') return;
-        const { left, width } = event.currentTarget.getBoundingClientRect();
-        const position = event.clientX - left;
-        const zone = Math.min(width * .32, 280);
-        edge.value = position <= zone ? 'left' : position >= width - zone ? 'right' : null;
-      }
       function touchStart(event) {
         const touch = event.touches[0];
         start.value = { x: touch.clientX, y: touch.clientY };
@@ -65,16 +58,9 @@
         start.value = null;
         if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) step(deltaX < 0 ? 1 : -1);
       }
-      let timer;
-      onMounted(() => {
-        window.addEventListener('resize', resizeCarousel);
-        timer = setInterval(() => {
-          if (props.autoplay && !hover.value && !focus.value && !start.value && !document.hidden && !reduced.matches) step(1, true);
-        }, Math.max(2500, Number(config.newsInterval) || 5500));
-      });
+      onMounted(() => window.addEventListener('resize', resizeCarousel));
       onBeforeUnmount(() => {
         window.removeEventListener('resize', resizeCarousel);
-        clearInterval(timer);
         clearTimeout(slideTimeout);
       });
       watch(() => props.items.map(slide => slide.id).join(','), () => {
@@ -83,7 +69,7 @@
         direction.value = 0;
         queuedDirection = 0;
       });
-      return { track, visibleCount, bufferIndex, hover, focus, edge, trackPointer, start, direction, announcement, step, finishStep, touchStart, touchEnd };
+      return { track, visibleCount, bufferIndex, start, direction, announcement, step, finishStep, touchStart, touchEnd };
     },
   });
   ISE.NewsCarousel = NewsCarousel;

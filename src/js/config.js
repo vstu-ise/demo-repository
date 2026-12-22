@@ -4,5 +4,4 @@ window.ISE = { config: {
   feedbackPath: '',
   consentUrl: '',
   cookiePolicyUrl: '',
-  newsInterval: 5500,
 } };

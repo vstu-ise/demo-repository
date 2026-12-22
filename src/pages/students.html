@@ -4,23 +4,23 @@
     </div>
     <section class="flow">
       <h2>[[students.announcements]]</h2>
-    <div class="widget" data-widget="student-news" v-cloak>
-      [[include load-error.html]]
-          <div v-if="studentNews.length" class="flow">
-            <article class="card flow notice-body" v-for="item in studentNews" :key="item.id">
-              <h3>{{ localized(item.title) }}</h3>
-              <time v-if="item.date" :datetime="item.date">{{ formatDate(item.date, lang) }}</time>
-              <div v-long-text>
-                <p>{{ paragraphs(item.body || item.summary).join('\n') }}</p>
-                <button class="button" type="button" aria-expanded="false" hidden
-                  data-more="[[ui.expand]]" data-less="[[ui.collapse]]">[[ui.expand]]</button>
-              </div>
-              <a v-if="!fromApi" class="button" :href="href('news:' + item.id)">[[ui.learn_more]]</a>
-            </article>
-          </div>
-          <p v-else role="status">{{ loading ? '[[ui.loading]]' : '[[ui.no_announcements_yet]]' }}</p>
-
-    </div>
+      <div class="widget" data-widget="student-news" v-cloak>
+        [[include load-error.html]]
+        <div v-if="studentNews.length" class="flow">
+          <article class="card flow notice-body" v-for="item in studentNews" :key="item.id">
+            <h3 v-if="item.title">{{ localized(item.title) }}</h3>
+            <time v-if="item.date" :datetime="item.date">{{ formatDate(item.date, lang) }}</time>
+            <div v-if="item.body || item.summary" v-long-text>
+              <p>{{ paragraphs(item.body || item.summary).join('\n') }}</p>
+              <button class="button" type="button" aria-expanded="false" hidden
+                data-more="[[ui.expand]]" data-less="[[ui.collapse]]">[[ui.expand]]</button>
+            </div>
+            <a v-if="item.url" class="button" :href="item.url">[[students.attachment]]</a>
+            <a v-else-if="!fromApi" class="button" :href="href('news:' + item.id)">[[ui.learn_more]]</a>
+          </article>
+        </div>
+        <p v-else-if="!loadError" role="status">{{ loading ? '[[ui.loading]]' : '[[ui.no_announcements_yet]]' }}</p>
+      </div>
     </section>
     <div class="blok gap-20">
       <h2 class="tekst size-34 w-700 tight tone-ink zagolovok">[[students.learning_resources]]</h2>
@@ -42,3 +42,19 @@
         </div>
       </div>
     </div>
+    <section class="blok gap-20">
+      <h2 class="tekst size-34 w-700 tight tone-ink zagolovok">[[students.documents]]</h2>
+      <div class="widget flow" data-widget="documents" v-cloak>
+        [[include load-error.html]]
+        <div v-if="content.documents.length" class="student-resource-grid">
+          <article class="card student-resource" v-for="item in content.documents" :key="item.id">
+            <p v-if="item.categoryName" class="card-meta">{{ item.categoryName }}</p>
+            <h3 class="student-resource-title">{{ item.title || '[[students.documents]]' }}</h3>
+            <a v-if="item.url" class="button primary student-resource-link" :href="item.url"
+              :aria-label="'[[students.open_document]] ' + item.title">[[students.open_document]]</a>
+            <p v-else>[[students.the_file_will_be_added]]</p>
+          </article>
+        </div>
+        <p v-else-if="!loadError" role="status">{{ loading ? '[[ui.loading]]' : '[[students.no_documents]]' }}</p>
+      </div>
+    </section>

@@ -11,7 +11,7 @@
   const collections = config.apiBase
     ? Object.fromEntries(Object.keys(demo).map(key => [key, []]))
     : demo;
-  const content = reactive({ newsCategories: [], partners: [], catalog: [], categories: [], programs: [], admission: [], announcements: [], ...collections });
+  const content = reactive({ newsCategories: [], partners: [], catalog: [], categories: [], programs: [], admission: [], announcements: [], documents: [], ...collections });
   const requests = new Map();
   const status = reactive({});
 
@@ -31,7 +31,7 @@
       const item = content[collection].find(record => record.id === id);
       if (!item) return null;
       const image = type === 'teacher'
-        ? ISE.api.teacherPhoto(item.image)
+        ? ISE.api.teacherPhoto(item.image, item.gender)
         : ISE.api.webLink(item.image);
       const usesMedia = type === 'news' || type === 'project';
       const slides = usesMedia ? ISE.api.publicationMedia({ ...item, image }) : [];

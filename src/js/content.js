@@ -31,22 +31,30 @@
 },
     template: '#content-card-template',
     setup(props) {
-      const teacherEmail = ref('');
+      const profile = ref(null);
       onMounted(async () => {
-        if (props.type !== 'teacher' || !ISE.config.apiBase || props.item.email) return;
+        if (props.type !== 'teacher' || !ISE.config.apiBase) return;
+        const { email, image, gender } = props.item;
+        if (email && (image || gender)) return;
         try {
-          teacherEmail.value = await ISE.api.getTeacherEmail(props.item.id);
+          profile.value = await ISE.api.getTeacherProfile(props.item.id);
         } catch {
           // A failed profile request must leave the rest of the card available.
         }
       });
-      return { card: computed(() => {
+      function useDefaultCover(event) {
+        if (props.type === 'teacher') return ISE.api.fallbackTeacherPhoto(event, props.item.gender || profile.value?.gender);
+        const img = event.currentTarget;
+        const fallback = new URL(ISE.api.defaultCover(props.type, props.item), location.href).href;
+        if (img.src !== fallback) img.src = fallback;
+      }
+      return { useDefaultCover, card: computed(() => {
         const { item, lang, type } = props;
         const title = translation(item.title, lang);
         const isTeacher = type === 'teacher', isNews = type === 'news';
         const action = isNews ? ISE.labels.read : isTeacher ? ISE.labels.more : ISE.labels.view;
         const meta = isNews ? [item.demo && ISE.labels.demo, formatDate(item.date, lang), item.categoryName || category(item.category, lang)]
-          : [item.categoryName || category(item.category, lang), translation(item.technology, lang)];
+          : [item.projectDate, item.categoryName || category(item.category, lang), translation(item.technology, lang)];
         const detail = props.url(detailKey(type, item.id));
         const synopsis = translation(item.summary, lang);
         const extra = isNews ? '' : translation(item.client, lang);
@@ -55,21 +63,22 @@
           jobTitle(translation(item.position, lang)),
           credentials.degree,
           credentials.title,
-          item.email || teacherEmail.value,
+          item.email || profile.value?.email,
         ].filter(Boolean) : [];
         const showCover = props.showCover && (isNews || type === 'project');
-        const date = showCover ? formatDate(item.date, lang) : '';
+        const technology = type === 'project' ? translation(item.technology, lang) : '';
+        const date = isNews ? formatDate(item.date, lang) : item.projectDate;
         const coverCategory = showCover
           ? item.categoryName || category(item.category, lang)
           : '';
 
         const coverMeta = [date, coverCategory].filter(Boolean).join(' · ');
-        let image = isTeacher ? ISE.api.teacherPhoto(item.image) : webLink(item.image);
+        let image = isTeacher ? ISE.api.teacherPhoto(item.image || profile.value?.image, item.gender || profile.value?.gender) : webLink(item.image);
 
         if ((isNews || type === 'project') && !image) {
           image = ISE.api.defaultCover(type, item);
         }
-        return { title, isTeacher, isNews, showCover, coverMeta, action, demoLabel: item.demo ? ISE.labels.demo : '', meta: meta.filter(Boolean).join(' · '),
+        return { title, isTeacher, isNews, showCover, coverMeta, technology, action, demoLabel: item.demo ? ISE.labels.demo : '', meta: meta.filter(Boolean).join(' · '),
           detail, synopsis, extra, teacherDetails, image, alt: translation(item.imageAlt, lang) };
       }) };
     },

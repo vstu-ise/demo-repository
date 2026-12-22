@@ -3,7 +3,7 @@
   const { root } = ISE.navigation;
   const webLink = image => {
     if (typeof image !== 'string' || !image.trim()) return '';
-    const localImage = image.match(/^(?:\.\.\/)*(assets\/images\/[\w.-]+)$/);
+    const localImage = image.match(/^(?:\.\.?\/)*(assets\/images\/[\w.-]+)$/);
     if (localImage) return root + localImage[1];
     try {
       const url = new URL(image, new URL(config.apiBase || location.href, location.href));
@@ -11,20 +11,32 @@
     } catch { return ''; }
   };
 
-  const teacherPhoto = image =>
-  webLink(image) || webLink('assets/images/default-teacher-photo_m.jpg');
+  function teacherPhoto(image, gender) {
+    const code = text(gender?.value || gender?.code || gender).toLowerCase();
+    const female = ['f', 'w', 'female', 'woman', 'ж', 'женский', 'женщина'].includes(code);
+    return webLink(image) || webLink(female
+      ? 'assets/images/default-teacher-photo_w.jpg'
+      : 'assets/images/default-teacher-photo_m.jpg');
+  }
+
+  function fallbackTeacherPhoto(event, gender) {
+    const img = event.currentTarget;
+    const fallback = new URL(teacherPhoto(null, gender), location.href).href;
+    if (img.src !== fallback) img.src = fallback;
+  }
 
   function defaultCover(type, item) {
     const images = {
+      news: 'default-oblozhka-novosti.jpg',
       events: 'default-oblozhka-meropriyatie.jpg',
       contests: 'default-oblozhka-konkurs.jpg',
       'student-projects': 'default-oblozhka-proekt.jpg',
     };
     const category = type === 'project' ? 'student-projects' : item.categorySlug || item.category;
     const isEvent = item.category === 'events' || Boolean(item.eventDate) || String(item.id).startsWith('event-');
-    const filename = Object.hasOwn(images, category)
-      ? images[category]
-      : isEvent ? images.events : 'default-oblozhka-drugoe.jpg';
+    const key = isEvent && category === 'news' ? 'events' : category;
+    const filename = Object.hasOwn(images, key) ? images[key] :
+      isEvent ? images.events : 'default-oblozhka-drugoe.jpg';
     return webLink('assets/images/' + filename);
   }
   function publicationMedia(item) {
@@ -49,7 +61,7 @@
     newsCategories: 'events/categories/', categories: 'science/categories/', catalog: 'education/programs/',
     news: 'events/articles/', events: 'events/events/', projects: 'science/projects/',
     teachers: 'department/teachers/', resources: 'education/resources/',
-    announcements: 'education/announcements/',
+    announcements: 'education/announcements/', documents: 'education/documents/',
     programs: 'education/programs/', admission: 'education/admission/',
   };
   async function request(url) {
@@ -68,10 +80,82 @@
         throw new Error('Invalid pagination');
       visited.add(url);
       const data = await request(url);
-      rows.push(...(Array.isArray(data) ? data : data.results));
-      url = data.next && new URL(data.next, new URL(url, location.href)).href;
+      const page = data?.[key] ?? data?.results ?? data?.data ?? data;
+      const items = Array.isArray(page) ? page : page?.results ?? page?.items;
+      if (!Array.isArray(items)) throw new Error('Invalid collection: ' + key);
+      rows.push(...items.filter(Boolean));
+      const next = page.next || data.next;
+      url = next && new URL(next, new URL(url, location.href)).href;
     }
     return rows;
+  }
+
+  // Поддерживаем и обычные строки Django, и локализованные значения.
+  function text(value) {
+    if (typeof value === 'string') return value.trim();
+    if (typeof value === 'number') return String(value);
+    return textValue(value?.[ISE.navigation.lang]) || textValue(value?.ru) || textValue(value?.en);
+  }
+  function textValue(value) {
+    return typeof value === 'string' ? value.trim() : '';
+  }
+  function field(row, name) {
+    return text(row?.[name + '_' + ISE.navigation.lang]) || text(row?.[name]) ||
+      text(row?.[name + '_ru']) || text(row?.[name + '_en']);
+  }
+  function list(value) {
+    return Array.isArray(value) ? value.filter(v => v != null) :
+      Array.isArray(value?.results) ? list(value.results) : value == null ? [] : [value];
+  }
+  function names(value) {
+    return list(value).map(v => field(v, 'title') || field(v, 'name') || text(v)).filter(Boolean);
+  }
+  function projectDate(row) {
+    const format = value => {
+      const raw = text(value);
+      if (/^\d{4}$/.test(raw)) return raw;
+      if (!/^\d{4}-\d\d-\d\d/.test(raw)) return '';
+      return ISE.formatDate ? ISE.formatDate(raw, ISE.navigation.lang) : raw;
+    };
+    const period = [row.start_date || row.started_at, row.end_date || row.finished_at].map(format).filter(Boolean);
+    return format(row.project_date) || [...new Set(period)].join(' – ') || format(row.project_year || row.year);
+  }
+  function admissionRows(data) {
+    const groups = data?.sections != null || data?.resources != null
+      ? [...list(data.sections), ...list(data.resources)] : list(data);
+    return groups.map(item => ({
+      title: field(item, 'title') || field(item, 'name'),
+      text: field(item, 'content') || field(item, 'description') || text(item),
+      url: webLink(item?.file || item?.url),
+    })).filter(item => item.title || item.text || item.url);
+  }
+
+  function studentDocument(row) {
+    // Django может прислать путь в хранилище или готовую ссылку.
+    const file = row.file?.url || row.file;
+    let path = file;
+    if (typeof file === 'string') {
+      if (file.startsWith('education/documents/')) path = '/media/' + file;
+      if (file.startsWith('media/')) path = '/' + file;
+    }
+    const label = ISE.labels['document_' + row.category];
+    const display = field(row, 'category_display');
+    return {
+      id: row.id, title: field(row, 'title'), url: webLink(path),
+      categoryName: ISE.navigation.lang === 'en' ? label || display : display || label,
+    };
+  }
+
+  function announcement(row, index) {
+    const file = row.file || row.attachment;
+    const url = webLink(file?.url || file || row.file_url || row.url || row.link);
+    const title = field(row, 'title') || field(row, 'name') || field(row, 'heading');
+    const body = field(row, 'content') || field(row, 'text') || field(row, 'body') ||
+      field(row, 'message') || field(row, 'description') || field(row, 'short_description') || field(row, 'excerpt');
+    return {
+      id: row.id ?? row.slug ?? index, title, body, url,
+      date: row.published_at || row.publish_date || row.date || row.created_at,
+    };
   }
 
   function normalize(key, row) {
@@ -85,7 +169,8 @@
       email: row.email?.trim(),
       disciplines: [...new Set((row.disciplines || []).map(course => course.title).filter(Boolean))],
       degree: row.academic_degree, interests: row.interests,
-      category: key === 'events' && row.category?.slug !== 'contests' ? 'events' : row.category?.slug || 'news',
+      gender: row.gender || row.sex || row.gender_display,
+      category: key === 'events' && row.category?.slug !== 'contests' ? 'events' : row.category?.slug || (key === 'projects' ? '' : 'news'),
       categorySlug: row.category?.slug, categoryName: row.category?.name, startsAt: row.starts_at, endsAt: row.ends_at,
       image: webLink(row.photo || row.cover), imageAlt: row.title || row.full_name,
       media: row.media, photos: row.photos,
@@ -95,6 +180,13 @@
       eventDate: date && date.toLocaleDateString('sv-SE', zone),
       time: date && date.toLocaleTimeString(ISE.navigation.lang, { ...zone, timeStyle: 'short' }),
       venue: row.location, team: row.members?.map(member => member.full_name).join(", "),
+      ...(key === 'projects' && {
+        title: field(row, 'title'), summary: field(row, 'excerpt') || field(row, 'short_description'),
+        body: [field(row, 'content') || field(row, 'description'), field(row, 'results')].filter(Boolean).join("\n\n"),
+        categoryName: field(row.category, 'name'),
+        technology: names(row.technologies || row.technology || row.tech_stack).join(', '),
+        projectDate: projectDate(row),
+      }),
     };
   }
 
@@ -103,25 +195,36 @@
     const target = ISE.navigation.params.get('id');
     const page = document.body.dataset.page;
     const detail = { news: 'article', events: 'article', teachers: 'teacher', projects: 'project' };
-    const index = list.findIndex(row => normalize(key, row).id === target || String(row.id) === target);
-    if (detail[key] === page && index >= 0) {
+    const index = detail[key] === page && target
+      ? list.findIndex(row => normalize(key, row).id === target || String(row.id) === target) : -1;
+    if (index >= 0) {
       const slug = encodeURIComponent(list[index].slug);
-      list[index] = await request(apiUrl('/' + paths[key] + slug + '/'));
+      const full = await request(apiUrl('/' + paths[key] + slug + '/'));
+      list[index] = key === 'projects' || key === 'teachers' ? { ...list[index], ...full } : full;
     }
     const items = list.map(row => normalize(key, row));
-    if (detail[key] === page && index >= 0) items[index].id = target;
+    if (index >= 0) items[index].id = target;
     return items;
   }
 
   async function getCollection(key) {
     if (key === 'newsCategories' || key === 'categories' || key === 'catalog') return records(key);
+    if (key === 'documents') {
+      const rows = await records(key);
+      // Стабильная сортировка сохраняет порядок API при равных значениях.
+      return rows.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map(studentDocument);
+    }
+    if (key === 'announcements') {
+      const rows = await records(key);
+      return rows.map(announcement).filter(item => item.title || item.body || item.url);
+    }
     if (key === 'partners') {
       const info = await request(apiUrl('/site/info/'));
-      return info.partners.map(item => ({ ...item, logo: webLink(item.logo), url: webLink(item.url) }));
+      return list(info.partners).map(item => ({ ...item, logo: webLink(item.logo), url: webLink(item.url) }));
     }
     if (key === 'admission') {
       const data = await request(apiUrl('/' + paths.admission));
-      return [...data.sections, ...data.resources.map(item => ({ ...item, url: webLink(item.url) }))];
+      return admissionRows(data);
     }
     if (key === 'programs') {
       const slug = ISE.navigation.params.get('slug');
@@ -144,9 +247,9 @@
     if (results.some(r => r.status === 'rejected')) items.partial = true;
     return items;
   }
-  async function getTeacherEmail(slug) {
+  async function getTeacherProfile(slug) {
     const row = await request(apiUrl('/' + paths.teachers + encodeURIComponent(slug) + '/'));
-    return row.email?.trim() || '';
+    return normalize('teachers', row);
   }
   async function sendFeedback(values) {
     const response = await fetch(apiUrl(config.feedbackPath), {
@@ -156,5 +259,5 @@
     });
     if (!response.ok) throw new Error('HTTP ' + response.status);
   }
-  ISE.api = { defaultCover, publicationMedia, getCollection, getTeacherEmail, sendFeedback, webLink, teacherPhoto };
+  ISE.api = { text, field, list, names, defaultCover, publicationMedia, getCollection, getTeacherProfile, fallbackTeacherPhoto, sendFeedback, webLink, teacherPhoto };
 })();

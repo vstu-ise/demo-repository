@@ -6,6 +6,7 @@
   <div v-if="!card.isNews || 	card.showCover" class="card-media" :class="{ portrait: card.isTeacher }">
     <img v-if="card.image"
      :src="card.image"
+     @error="useDefaultCover"
      :alt="card.alt"
      :loading="priority ? 'eager' : 'lazy'"
      :fetchpriority="priority ? 'high' : 'auto'"
@@ -21,11 +22,14 @@
     <a class="button" :href="card.detail" :aria-label="card.action + ' ' + card.title">{{ card.action }}</a>
   </div>
   <template v-else-if="	card.showCover">
-  <h3 class="card-title">
-    <a :href="card.detail">{{ card.title }}</a>
+  <h3 class="card-title" :class="{ 'clamp-two': !card.isNews }">
+    <a :href="card.detail" :title="card.title">{{ card.title }}</a>
   </h3>
 
-  <p v-if="card.coverMeta" class="card-meta">{{ card.coverMeta }}</p>
+  <p v-if="card.coverMeta" class="card-meta clamp-two" :title="card.coverMeta">{{ card.coverMeta }}</p>
+  <p v-if="card.technology" class="card-tech clamp-two" :title="card.technology">
+    <strong>[[guide.technology]]</strong> · {{ card.technology }}
+  </p>
 
   <a
     class="button card-action"
@@ -36,7 +40,7 @@
   </a>
 </template>
   <template v-else>
-    <p class="card-meta clamp-one">{{ card.meta }}</p>
+    <p class="card-meta clamp-one" :title="card.meta">{{ card.meta }}</p>
     <h3 class="card-title clamp-two"><a :href="card.detail" :title="card.title">{{ card.title }}</a></h3>
     <p class="card-summary clamp-two">{{ card.synopsis }}</p>
     <p v-if="!card.isNews" class="card-extra clamp-one" :title="card.extra">{{ card.extra }}</p>
