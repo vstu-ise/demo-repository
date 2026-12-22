@@ -1,37 +1,34 @@
 <template id="gallery-template">
   <div class="gallery" role="group" :aria-label="title"
-    @touchstart.passive="startSwipe" @touchend.passive="finishSwipe" @keydown="onKeydown">
-    <video
-      v-if="active.type === 'video'"
-      :key="active.src"
-      ref="video"
-      class="gallery-video"
-      :src="active.src"
-      :poster="active.poster || undefined"
-      :aria-label="alt"
-      controls
-      playsinline
-      preload="metadata"
-    ></video>
-    <button v-else class="photo" type="button" aria-label="[[ui.zoom]]" @click="$refs.viewer.showModal()">
-      <img
-        :key="active.src"
-        :src="active.src"
-        :alt="alt"
-        @load="$event.currentTarget.classList.toggle(
-          'is-portrait',
-          $event.currentTarget.naturalHeight > $event.currentTarget.naturalWidth
-        )"
-      >
-    </button>
-    <div v-if="slides.length > 1" class="actions gallery-controls">
-      <button class="button" type="button" aria-label="[[ui.prev]]" @click="step(-1)">←</button>
-      <span aria-live="polite">{{ index + 1 }} / {{ slides.length }}</span>
-      <button class="button" type="button" aria-label="[[ui.next]]" @click="step(1)">→</button>
-    </div>
-    <dialog v-if="active.type === 'image'" ref="viewer" class="viewer" :aria-label="alt" @click.self="$refs.viewer.close()">
-      <button autofocus class="button" type="button" aria-label="[[ui.close]]" @click="$refs.viewer.close()">✕</button>
-      <img :src="active.src" :alt="alt">
+    @touchstart.passive="startSwipe" @touchend.passive="finishSwipe" @touchcancel="touch = null"
+    @keydown="onKeydown">
+    <dialog id="gallery-viewer" ref="viewer" class="viewer" :aria-label="title"
+      @close="closeViewer" @click.self="viewer.close()">
+      <button autofocus class="button viewer-close" type="button" aria-label="[[ui.close]]" @click="viewer.close()">✕</button>
     </dialog>
+    <teleport :key="expanded" to="#gallery-viewer" :disabled="!expanded">
+      <div class="gallery-stage">
+        <video v-if="active.type === 'video' && !failed" :key="active.src"
+          ref="video" class="gallery-video" :src="active.src" :poster="active.poster || undefined"
+          :aria-label="alt" controls playsinline preload="metadata" @error="failed = true"></video>
+        <a v-else-if="failed" class="gallery-unavailable button" :href="active.src" target="_blank" rel="noopener">
+          [[ui.open_media]] ↗
+        </a>
+        <img v-else-if="expanded" class="viewer-image" :src="active.src" :alt="alt" @error="failed = true">
+        <button v-else class="photo" type="button" aria-label="[[ui.zoom]]" @click="openViewer">
+          <img :key="active.src" :src="active.src" :alt="alt" @error="failed = true"
+            @load="$event.currentTarget.classList.toggle('is-portrait', $event.currentTarget.naturalHeight > $event.currentTarget.naturalWidth)">
+        </button>
+      </div>
+      <div class="gallery-controls">
+        <button v-if="slides.length > 1" class="button gallery-prev" type="button" aria-label="[[ui.prev]]" @click="step(-1)">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3 6 12l9 9"/></svg>
+        </button>
+        <span aria-live="polite" aria-atomic="true">{{ index + 1 }} / {{ slides.length }}</span>
+        <button v-if="slides.length > 1" class="button gallery-next" type="button" aria-label="[[ui.next]]" @click="step(1)">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 3 9 9-9 9"/></svg>
+        </button>
+      </div>
+    </teleport>
   </div>
 </template>

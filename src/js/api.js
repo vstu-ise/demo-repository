@@ -39,20 +39,40 @@
       isEvent ? images.events : 'default-oblozhka-drugoe.jpg';
     return webLink('assets/images/' + filename);
   }
+  function mediaUrl(value) {
+    const path = typeof value === 'string' ? value.trim() : value?.url;
+    if (typeof path !== 'string' || !path.trim()) return '';
+    return webLink(path.startsWith('media/') ? '/' + path : path);
+  }
+
   function publicationMedia(item) {
-    const attachments = Array.isArray(item.media) ? item.media : [];
-    const photos = Array.isArray(item.photos) ? item.photos : [];
-    const candidates = [
-      { type: 'image', url: item.image },
-      ...attachments,
-      ...photos.map(url => ({ type: 'image', url })),
-    ];
     const slides = new Map();
-    for (const entry of candidates) {
-      if (entry?.type !== 'image' && entry?.type !== 'video') continue;
-      const src = webLink(entry.url);
-      if (!src || slides.has(src)) continue;
-      slides.set(src, { type: entry.type, src, poster: webLink(entry.poster), alt: entry.alt });
+    function add(type, value, caption, poster) {
+      const src = mediaUrl(value);
+      if (!src) return;
+      const key = new URL(src, location.href).href;
+      const existing = slides.get(key);
+      if (existing) {
+        if (caption && !existing.alt) existing.alt = caption;
+        return;
+      }
+      slides.set(key, { type, src, alt: caption, poster: mediaUrl(poster) });
+    }
+
+    add('image', item.image);
+    const entries = [...list(item.media), ...list(item.photos)];
+    entries.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    for (const entry of entries) {
+      if (typeof entry === 'string') {
+        add('image', entry);
+        continue;
+      }
+      const caption = field(entry, 'caption') || field(entry, 'alt');
+      const file = entry.file || entry.url;
+      const video = entry.video_url || (entry.type === 'video' && file);
+      const photo = entry.image || entry.photo || (entry.type !== 'video' && file);
+      if (photo) add('image', photo, caption);
+      if (video) add('video', video, caption, entry.poster || entry.image);
     }
     return [...slides.values()];
   }
@@ -172,7 +192,7 @@
       gender: row.gender || row.sex || row.gender_display,
       category: key === 'events' && row.category?.slug !== 'contests' ? 'events' : row.category?.slug || (key === 'projects' ? '' : 'news'),
       categorySlug: row.category?.slug, categoryName: row.category?.name, startsAt: row.starts_at, endsAt: row.ends_at,
-      image: webLink(row.photo || row.cover), imageAlt: row.title || row.full_name,
+      image: mediaUrl(row.photo || row.cover), imageAlt: row.title || row.full_name,
       media: row.media, photos: row.photos,
       projectCategoryName: row.project_category?.name,
       url: webLink(row.file || row.url || row.demo_url || row.repository_url),
@@ -200,7 +220,7 @@
     if (index >= 0) {
       const slug = encodeURIComponent(list[index].slug);
       const full = await request(apiUrl('/' + paths[key] + slug + '/'));
-      list[index] = key === 'projects' || key === 'teachers' ? { ...list[index], ...full } : full;
+      list[index] = { ...list[index], ...full };
     }
     const items = list.map(row => normalize(key, row));
     if (index >= 0) items[index].id = target;
