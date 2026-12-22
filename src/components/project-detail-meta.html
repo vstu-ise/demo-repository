@@ -1,4 +1,6 @@
-<p v-if="detail.item.date || detail.item.categoryName || detail.item.category">
-  {{ [formatDate(detail.item.date, lang), detail.item.categoryName || category(detail.item.category, lang)].filter(Boolean).join(' · ') }}
+<p v-if="detail.item.categoryName || detail.item.category">
+  {{ detail.item.categoryName || category(detail.item.category, lang) }}
 </p>
-<p v-if="detail.item.technology">{{ localized(detail.item.technology) }}</p>
+<p v-if="detail.item.projectDate"><strong>[[guide.project_date]]</strong> · {{ detail.item.projectDate }}</p>
+<p v-if="detail.item.date"><strong>[[guide.published]]</strong> · {{ formatDate(detail.item.date, lang) }}</p>
+<p v-if="detail.item.technology"><strong>[[guide.technology]]</strong> · {{ localized(detail.item.technology) }}</p>

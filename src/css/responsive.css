@@ -50,15 +50,9 @@
   .main .zagolovok { font-size: 1.5rem; }
 }
 
-@media (hover: none), (pointer: coarse) {
-  .carousel-arrow { opacity: 1; pointer-events: auto; }
-}
 @media (max-width: 700px) {
-  .carousel-arrow--left { left: 0; }
-  .carousel-arrow--right { right: 0; }
-}
-@media (max-width: 700px) {
-  .can-slide .carousel-window { padding-inline: 24px; }
+  .can-slide { padding: 0 0 56px; }
+  .carousel-arrow { top: auto; bottom: 0; margin-top: 0; }
 }
 
 @media (max-width: 700px) {

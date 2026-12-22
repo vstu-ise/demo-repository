@@ -11,6 +11,7 @@
             v-if="detail.item.image"
             class="teacher-profile-photo"
             :src="detail.item.image"
+            @error="fallbackTeacherPhoto($event, detail.item.gender)"
             :alt="localized(detail.item.title)"
           >
           <div class="flow teacher-profile-info">

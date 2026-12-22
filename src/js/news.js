@@ -159,7 +159,6 @@
         onBeforeUnmount(() => document.removeEventListener('accessibilitychange', update));
         return {
           latestNews: computed(() => sortNews(content.news).slice(0, 6)),
-          newsAutoplay: computed(() => prefs.newsAutoplay),
           largeText: computed(() => prefs.access && prefs.scale > 100),
         };
       },

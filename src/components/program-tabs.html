@@ -2,10 +2,10 @@
     [[include load-error.html]]
     <p v-if="loading" role="status">[[ui.loading]]</p>
     <header class="flow">
-      <h1>{{ program?.title || '[[program-detail.title]]' }}</h1>
+      <h1>{{ field(program, 'title') || '[[program-detail.title]]' }}</h1>
       <template v-if="program">
-        <p>{{ [program.code, program.degree_display, program.study_form, program.duration].filter(Boolean).join(' · ') }}</p>
-        <p>{{ program.description }}</p>
+        <p>{{ [program.code, field(program, 'degree_display'), field(program, 'study_form'), field(program, 'duration')].filter(Boolean).join(' · ') }}</p>
+        <p v-if="field(program, 'description')" class="guide-text">{{ field(program, 'description') }}</p>
       </template>
       <p v-else-if="!loading && !loadError">[[dynamic.no_data]]</p>
     </header>
@@ -24,23 +24,87 @@
         :aria-labelledby="'programme-tab-' + displayedSection" tabindex="0">
         <transition name="programme-fade" mode="out-in" @before-leave="lockHeight"
           @enter="fitHeight" @after-enter="unlockHeight" @enter-cancelled="unlockHeight">
-          <div v-if="section === 'skills'" key="skills" class="programme-pane" data-section="skills">
-            <div v-if="program?.competences?.length" class="card flow"><p v-for="item in program.competences" :key="item.id">{{ item.description }}</p></div>
-            <p v-else>[[dynamic.no_data]]</p>
-          </div>
-          <div v-else-if="section === 'subjects'" key="subjects" class="programme-pane" data-section="subjects">
-            <div v-if="program?.disciplines?.length" class="blok ryad setka columns-2 gap-16">
-              <div v-for="(names, number) in years" :key="number" class="card flow">
-                <h3>[[ui.year]] {{ number }}</h3>
-                <p>{{ Array.from(names).join(", ") }}</p>
+        <div :key="section" class="programme-pane" :data-section="section">
+          <div v-if="groups.length" class="guide" :class="'guide--' + section">
+            <h2 v-if="section === 'skills'">[[guide.map]]</h2>
+            <div v-for="group in groups" :key="group.year" class="guide-group">
+              <h3 v-if="section === 'subjects'" class="guide-year">
+                <template v-if="group.year">[[ui.year]] {{ group.year }}</template>
+                <template v-else>[[guide.no_year]]</template>
+              </h3>
+              <div class="guide-body">
+                <div class="guide-options">
+                  <button v-for="item in group.visible" :key="item.uid" type="button"
+                    class="guide-option" :id="'guide-' + item.uid"
+                    :aria-pressed="section !== 'subjects' ? item === group.active : undefined"
+                    :aria-expanded="section === 'subjects' ? item === group.active : undefined"
+                    @click="choose(item)">
+                    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                      <path :d="item.icon"></path>
+                    </svg>
+                    <span>{{ item.title }}
+                      <small v-if="section === 'subjects' && item.technologies.length">{{ item.technologies.join(' · ') }}</small>
+                    </span>
+                  </button>
+                  <button v-if="section === 'subjects' && group.total > 3" class="button guide-expand" type="button"
+                    :aria-expanded="group.open" @click="toggleYear(group)">
+                    {{ group.open ? '[[guide.less]]' : '[[guide.all]] (' + group.total + ')' }}
+                  </button>
+                </div>
+                <div class="guide-live" aria-live="polite">
+                  <article v-if="group.active" :key="group.active.uid" class="guide-info">
+                    <div class="guide-heading">
+                      <img v-if="group.active.image" :src="group.active.image" alt="" loading="lazy"
+                        @error="$event.currentTarget.hidden = true">
+                      <div class="flow">
+                        <h3>{{ group.active.title }}</h3>
+                        <p v-if="section === 'subjects' && group.active.semester" class="tone-muted">
+                          [[guide.semester]] {{ group.active.semester }}
+                        </p>
+                        <p v-if="group.active.description" class="guide-text">{{ group.active.description }}</p>
+                      </div>
+                    </div>
+                    <div class="guide-facts">
+                      <div v-if="group.active.skills.length">
+                        <strong>[[guide.skills]]</strong>
+                        <ul class="guide-tags"><li v-for="value in group.active.skills">{{ value }}</li></ul>
+                      </div>
+                      <div v-for="(links, key) in group.active.links" :key="key">
+                        <strong v-if="key === 'subjects'">[[guide.courses]]</strong>
+                        <strong v-else-if="key === 'skills'">[[guide.abilities]]</strong>
+                        <strong v-else>[[guide.roles]]</strong>
+                        <button v-for="target in links" :key="target.uid" type="button"
+                          class="guide-link" @click="follow(target)">{{ target.title }}&nbsp;→</button>
+                      </div>
+                      <div v-if="group.active.technologies.length">
+                        <strong>[[guide.technology]]</strong>
+                        <ul class="guide-tags"><li v-for="value in group.active.technologies">{{ value }}</li></ul>
+                      </div>
+                      <div v-if="group.active.examples.length">
+                        <strong>[[guide.practice]]</strong>
+                        <ul class="guide-examples"><li v-for="value in group.active.examples">{{ value }}</li></ul>
+                      </div>
+                    </div>
+                  </article>
+                </div>
               </div>
             </div>
-            <p v-else>[[dynamic.no_data]]</p>
           </div>
-          <div v-else-if="section === 'careers'" key="careers" class="programme-pane" data-section="careers">
-            <div v-if="program?.career_prospects" class="card flow"><p>{{ program.career_prospects }}</p></div>
-            <p v-else>[[dynamic.no_data]]</p>
-          </div>
+          <div v-else-if="section === 'careers' && prospects" class="card guide-text">{{ prospects }}</div>
+          <p v-else role="status">[[dynamic.no_data]]</p>
+          <section v-if="stages.length" class="flow guide-path">
+            <h2>[[guide.path]]</h2>
+            <ol>
+              <li v-for="(stage, index) in stages" :key="index" class="card flow">
+                <strong v-if="stage.year">[[ui.year]] {{ stage.year }}</strong>
+                <h3 v-if="stage.title">{{ stage.title }}</h3>
+                <p v-if="stage.description">{{ stage.description }}</p>
+                <button v-for="course in stage.courses" :key="course.uid" type="button"
+                  class="guide-link" @click="follow(course)">{{ course.title }}&nbsp;→</button>
+              </li>
+            </ol>
+          </section>
+        </div>
         </transition>
       </div>
     </div>

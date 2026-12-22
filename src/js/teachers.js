@@ -16,7 +16,7 @@ Object.assign(ISE.widgets, {
         const credentials = Vue.computed(() =>
           ISE.academicCredentials(localized(detail.value?.item.degree))
         );
-        return { detail, biography, credentials, interestList, jobTitle: ISE.jobTitle };
+        return { fallbackTeacherPhoto: ISE.api.fallbackTeacherPhoto, detail, biography, credentials, interestList, jobTitle: ISE.jobTitle };
       },
     },
 });

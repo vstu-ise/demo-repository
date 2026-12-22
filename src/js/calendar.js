@@ -11,8 +11,25 @@
     const days = computed(() => new Date(calendarMonth.value.getFullYear(), calendarMonth.value.getMonth()+1, 0).getDate());
     const monthLabel = computed(() => new Intl.DateTimeFormat(lang, { month:'long', year:'numeric' }).format(calendarMonth.value).replace(/\s+г\.$/u, ''));
     const dayKey = day => [calendarMonth.value.getFullYear(), String(calendarMonth.value.getMonth()+1).padStart(2,'0'), String(day).padStart(2,'0')].join('-');
-    const eventDays = computed(() => new Set(news().filter(item => item.eventDate?.slice(0,7) === dayKey(1).slice(0,7)).map(item => Number(item.eventDate.slice(8)))));
-    const dayEvents = computed(() => news().filter(item => item.eventDate === dayKey(selectedDay.value)));
+    // Для многодневного события отмечаем все дни текущего месяца по времени Волгограда.
+    const eventsByDay = computed(() => {
+      const result = new Map();
+      for (const item of news()) {
+        if (!item.eventDate || !/^\d{4}-\d{2}-\d{2}$/.test(item.eventDate)) continue;
+        const end = item.endsAt && new Date(item.endsAt);
+        const last = end && Number.isFinite(end.getTime())
+          ? end.toLocaleDateString('sv-SE', { timeZone: 'Europe/Volgograd' }) : item.eventDate;
+        if (item.eventDate > dayKey(days.value) || (last < dayKey(1) && item.eventDate < dayKey(1))) continue;
+        for (let day = 1; day <= days.value; day++) {
+          const key = dayKey(day);
+          if (key !== item.eventDate && (key < item.eventDate || key > last)) continue;
+          if (!result.has(day)) result.set(day, []);
+          result.get(day).push(item);
+        }
+      }
+      return result;
+    });
+    const dayEvents = computed(() => eventsByDay.value.get(selectedDay.value) || []);
     const dateLabel = day => formatDate(dayKey(day), lang);
     function shiftMonth(direction) {
     calendarMonth.value = new Date(calendarMonth.value.getFullYear(), calendarMonth.value.getMonth()+direction, 1);
@@ -20,6 +37,6 @@
     }
     const defaultEventCover = ISE.api.webLink('assets/images/default-oblozhka-meropriyatie.jpg');
     const eventCover = event => ISE.api.webLink(event.image) || defaultEventCover;
-    return { monthLabel, days, weekdays, firstWeekday, selectedDay, dateLabel, eventDays, dayEvents, shiftMonth, eventCover };
+    return { monthLabel, days, weekdays, firstWeekday, selectedDay, dayKey, dateLabel, eventDays: eventsByDay, dayEvents, shiftMonth, eventCover };
   };
 })();
