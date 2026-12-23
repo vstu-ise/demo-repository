@@ -1,8 +1,6 @@
 <template id="content-card-template">
-<article
-  class="card content-card"
-  :class="['content-card--' + type, { 'content-card--with-cover': card.showCover }]"
->
+<article class="card content-card"
+  :class="['content-card--' + type, { 'content-card--with-cover': card.showCover }]">
   <div v-if="!card.isNews || 	card.showCover" class="card-media" :class="{ portrait: card.isTeacher }">
     <img v-if="card.image"
      :src="card.image"

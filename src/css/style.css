@@ -852,7 +852,7 @@ body[data-page="project"] .news-article-media :is(.photo, .detail-cover-placehol
 .guide--skills .guide-option[aria-pressed=true] {
   background: var(--blue);
   color: var(--on-accent);
-  box-shadow: 0 4px 12px rgb(16 6 159 / .16);
+  box-shadow: var(--button-shadow);
 }
 .guide--skills .guide-option[aria-pressed=true] svg { color: currentColor; }
 .guide--skills .guide-options, .guide-path ol { overflow: clip; padding-block: 6px; }

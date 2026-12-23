@@ -1,6 +1,6 @@
-    <div class="widget" data-widget="featured-projects" v-cloak>
-      [[include load-error.html]]
-      <news-carousel v-if="content.projects.length" type="project" :items="content.projects"
-        :lang="lang" :url="href" :single="largeText"></news-carousel>
-      <p v-else-if="!loadError" role="status">{{ loading ? '[[ui.loading]]' : '[[dynamic.no_data]]' }}</p>
-    </div>
+<div class="widget" data-widget="featured-projects" v-cloak>
+  [[include load-error.html]]
+  <news-carousel v-if="content.projects.length" type="project" :items="content.projects" :lang="lang" :url="href"
+    :single="largeText"></news-carousel>
+  <p v-else-if="!loadError" role="status">{{ loading ? '[[ui.loading]]' : '[[dynamic.no_data]]' }}</p>
+</div>
