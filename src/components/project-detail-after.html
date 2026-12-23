@@ -1,4 +1,8 @@
 <dl>
-            <template v-if="detail.item.client"><dt>[[project.client]]</dt><dd>{{ localized(detail.item.client) }}</dd></template>
-            <dt>[[project.team]]</dt><dd>{{ localized(detail.item.team) || '[[ui.team_members_will_be_confirmed_before]]' }}</dd>
-          </dl>
+  <template v-if="detail.item.client">
+    <dt>[[project.client]]</dt>
+    <dd>{{ localized(detail.item.client) }}</dd>
+  </template>
+  <dt>[[project.team]]</dt>
+  <dd>{{ localized(detail.item.team) || '[[ui.team_members_will_be_confirmed_before]]' }}</dd>
+</dl>
