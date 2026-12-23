@@ -14,7 +14,7 @@
   const formatDate = (date, lang) => {
     if (!date) return '';
     const value = new Date(date.length === 10 ? date + 'T12:00:00Z' : date);
-    return Number.isNaN(value.getTime()) ? '' : new Intl.DateTimeFormat(lang === 'ru' ? 'ru-RU' : 'en-GB', { dateStyle: 'long', timeZone: 'Europe/Volgograd' }).format(value).replace(/\s+г\.$/u, '');
+    return Number.isNaN(value.getTime()) ? '' : new Intl.DateTimeFormat(lang === 'ru' ? 'ru-RU' : 'en-GB', { dateStyle: 'long', timeZone: 'Europe/Volgograd' }).format(value).replace(/\s+г\.$/u, '\u00a0г.');
   };
   const detailKey = (type, id) => type + ':' + id;
   const ContentCard = defineComponent({

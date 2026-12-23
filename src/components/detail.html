@@ -27,6 +27,11 @@
           <p v-if="localized(detail.item.summary)" class="news-article-summary">
             {{ localized(detail.item.summary) }}
           </p>
+          <div v-if="detail.type === 'news'
+            && (detail.item.categorySlug || detail.item.category) === 'student-projects'
+            && detail.item.relatedProjectSlug" class="actions">
+            <a class="button" :href="href('project:' + detail.item.relatedProjectSlug)">[[article.about_project]]</a>
+          </div>
         </header>
       </div>
 

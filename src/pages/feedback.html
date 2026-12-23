@@ -30,7 +30,10 @@
         <small class="error" id="error-topic" aria-live="polite">{{ errors.topic }}</small>
         <label>[[feedback.message]]<textarea v-model.trim="feedback.message" name="message" aria-describedby="error-message" :aria-invalid="!!errors.message" required rows="5" maxlength="4000"></textarea></label>
         <small class="error" id="error-message" aria-live="polite">{{ errors.message }}</small>
-        <label class="checkbox"><input type="checkbox" v-model="feedback.consent" name="consent" aria-describedby="error-consent" :aria-invalid="!!errors.consent" required><a v-if="consentUrl" :href="consentUrl" target="_blank" rel="noopener">[[feedback.i_agree_to_the_processing]]</a><span v-else>[[feedback.i_agree_to_the_processing]]</span></label>
+        <label class="checkbox">
+          <input type="checkbox" v-model="feedback.consent" name="consent" aria-describedby="error-consent" :aria-invalid="!!errors.consent" required>
+          <span>[[feedback.consent_prefix]]<a v-if="consentUrl" class="consent-link" :href="consentUrl" target="_blank" rel="noopener">[[feedback.consent_link]]</a><template v-else>[[feedback.consent_link]]</template></span>
+        </label>
         <small class="error" id="error-consent" aria-live="polite">{{ errors.consent }}</small>
         <p v-if="formStatus === 'failed'" role="alert">[[feedback.could_not_send_your_message]]</p>
         <p v-if="formStatus === 'email'" role="status">[[feedback.your_email_app_was_opened]]</p>

@@ -40,6 +40,9 @@
         const selected = ref(readParams().get('category') || '');
         Vue.watch(selected, () => { period.value = ''; });
         const view = ref(isLegacyCalendar || readParams().get('view') === 'calendar' ? 'calendar' : 'list');
+        const isEventsCategory = computed(() => selected.value === 'events' ||
+          /^(?:мероприятия|events)$/iu.test(categories.value.get(selected.value)?.trim() ?? ''));
+        const showEventStatus = computed(() => view.value === 'list' && isEventsCategory.value);
         const calendar = ISE.useCalendar(() => content.news, lang);
 
         function linkForView(mode, key = selected.value, language = lang) {
@@ -136,9 +139,10 @@
           viewLabel: mode => mode === 'calendar' ? ISE.labels.calendar : ISE.labels.list,
           lockResults, resizeResults, releaseResults,
           filterLabel: key => key ? categories.value.get(key) : ISE.labels.all,
-          period,
+          period, showEventStatus,
           unknownDates: computed(() => byCategory.value.some(item => !phase(item))),
-          filteredNews: computed(() => byCategory.value.filter(item => !period.value || phase(item) === period.value)),
+          filteredNews: computed(() => byCategory.value.filter(item =>
+            !showEventStatus.value || !period.value || phase(item) === period.value)),
         };
       },
     },

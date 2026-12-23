@@ -195,6 +195,7 @@
       image: mediaUrl(row.photo || row.cover), imageAlt: row.title || row.full_name,
       media: row.media, photos: row.photos,
       projectCategoryName: row.project_category?.name,
+      relatedProjectSlug: row.related_project?.slug || '',
       url: webLink(row.file || row.url || row.demo_url || row.repository_url),
       date: row.published_at || row.created_at, demo: row.is_demo,
       eventDate: date && date.toLocaleDateString('sv-SE', zone),

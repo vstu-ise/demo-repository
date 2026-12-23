@@ -1,4 +1,8 @@
 {
+  "404": {
+    "title": "404 page · ISE Department",
+    "description": "Department of Information Systems in Economics, VSTU"
+  },
   "layout": {
     "address": "28 Lenin Avenue, room V-710, Volgograd 400005",
     "map_label": "Department address on Yandex Maps",
@@ -45,7 +49,8 @@
   },
   "article": {
     "project_category": "Student project category",
-    "title": "Open Day · ISE Department",
+    "about_project": "About the project",
+    "title": "News item · ISE Department",
     "description": "Department of Information Systems in Economics, VSTU",
     "back_to_news": "← Back to news",
     "event_photo": "Event photo",
@@ -101,24 +106,24 @@
     "what_you_will_learn": "What you will learn",
     "subjects_by_year": "Subjects by year",
     "career_paths": "Career paths",
-    "design_databases_including_for_big": "•  Design databases, including for big data",
-    "build_websites_and_web_apps": "•  Build websites and web apps",
-    "build_mobile_apps": "•  Build mobile apps",
-    "work_with_data_and_machine": "•  Work with data and machine learning",
-    "design_information_systems": "•  Design information systems",
+    "design_databases_including_for_big": "• Design databases, including for big data",
+    "build_websites_and_web_apps": "• Build websites and web apps",
+    "build_mobile_apps": "• Build mobile apps",
+    "work_with_data_and_machine": "• Work with data and machine learning",
+    "design_information_systems": "• Design information systems",
     "year_1": "Year 1",
     "introduction_to_oop_java_computer": "Introduction to OOP (Java), computer science (C++), mathematics.",
     "year_2": "Year 2",
     "web_design_html5_css3_javascript": "Web design (HTML5, CSS3, JavaScript), database design, computing systems, networks and telecommunications, systems theory and analysis.",
     "year_3": "Year 3",
-    "accounting_applications_numerical_methods_mathematical": "Accounting applications, numerical methods, mathematical and simulation modelling, 1C:Enterprise integration, intelligent information systems, fundamentals of programming languages (Python), econometrics.",
+    "accounting_applications_numerical_methods_mathematical": "Accounting applications, numerical methods, mathematical and simulation modelling, 1C: Enterprise integration, intelligent information systems, fundamentals of programming languages (Python), econometrics.",
     "year_4": "Year 4",
     "oop_java_data_mining_introduction": "OOP (Java), data mining, introduction to machine learning (Python), decision theory, mobile app development (Android Studio, Java), GUI application development (Java), and the final project and defence.",
-    "software_developer": "•  Software developer",
-    "web_developer": "•  Web developer",
-    "mobile_app_developer": "•  Mobile app developer",
-    "data_analyst": "•  Data analyst",
-    "database_and_1c_systems_specialist": "•  Database and 1C systems specialist",
+    "software_developer": "• Software developer",
+    "web_developer": "• Web developer",
+    "mobile_app_developer": "• Mobile app developer",
+    "data_analyst": "• Data analyst",
+    "database_and_1c_systems_specialist": "• Database and 1C systems specialist",
     "how_to_apply": "How to apply →",
     "ask_a_question": "Ask a question"
   },
@@ -141,11 +146,11 @@
     "description": "Department of Information Systems in Economics, VSTU",
     "admissions_business_code_bachelor_s": "[[admissions.business_code]] · Bachelor’s degree · [[admissions.duration]] years · [[admissions.business_places]] state-funded places in [[admissions.year]]",
     "learn_to_build_dynamic_websites": "Learn to build dynamic websites and mobile apps, analyse data and use big data to solve business problems.",
-    "dynamic_website_development": "•  Dynamic website development",
-    "mobile_app_development": "•  Mobile app development",
-    "data_mining": "•  Data mining",
-    "introduction_to_machine_learning": "•  Introduction to machine learning",
-    "working_with_big_data": "•  Working with big data"
+    "dynamic_website_development": "• Dynamic website development",
+    "mobile_app_development": "• Mobile app development",
+    "data_mining": "• Data mining",
+    "introduction_to_machine_learning": "• Introduction to machine learning",
+    "working_with_big_data": "• Working with big data"
   },
   "project": {
     "title": "Financial Literacy online game · ISE Department",
@@ -169,9 +174,9 @@
     "natalia_skiter": "Natalia Skiter",
     "head_of_department": "Head of Department",
     "partners": "Partners",
-    "volgograd_branch_of_the_bank": "•  Volgograd Branch of the Bank of Russia",
-    "restaurants_and_food_service_businesses": "•  Restaurants and food service businesses",
-    "clients_commissioning_student_websites_and": "•  Clients commissioning student websites and apps",
+    "volgograd_branch_of_the_bank": "• Volgograd Branch of the Bank of Russia",
+    "restaurants_and_food_service_businesses": "• Restaurants and food service businesses",
+    "clients_commissioning_student_websites_and": "• Clients commissioning student websites and apps",
     "partnerships": "Partnerships"
   },
   "contacts": {
@@ -180,7 +185,7 @@
     "contacts": "Contacts",
     "vstu_department_of_information_systems": "VSTU Department of Information Systems in Economics",
     "head_of_department": "Head of Department",
-    "show_on_map": "Show on map ↗",
+    "show_on_map": "Show on the map ↗",
     "propose_a_student_project_internship": "Propose a student project, internship or joint research.",
     "contact_us": "Contact us →"
   },
@@ -200,7 +205,7 @@
     "tiobe_top_10": "TIOBE top 10",
     "from_the_department_presentation_ranking": "From the department presentation · Ranking subject to verification before publication",
     "what_our_students_build": "What our students build",
-    "projects_for_banking_and_hospitality": "Projects for banking and hospitality, from first year to graduation",
+    "projects_for_banking_and_hospitality": "Projects for banking and hospitality, from the first year to graduation",
     "browse_projects": "Browse projects →",
     "department_news": "Department news",
     "all_news": "All news →",
@@ -208,25 +213,22 @@
     "get_admissions_information_and_answers": "Get admissions information and answers to your questions.",
     "for_applicants": "For applicants"
   },
-  "404": {
-    "title": "404 page · ISE Department",
-    "description": "Department of Information Systems in Economics, VSTU"
-  },
   "feedback": {
     "title": "Contact us · ISE Department",
     "description": "Department of Information Systems in Economics, VSTU",
     "contact_us": "Contact us",
     "choose_a_topic_so_we": "Choose a topic so we can direct your question to the right person.",
     "message_sent": "Message sent",
-    "thank_you_we_received_your": "Thank you. We received your message and will reply within three working days",
+    "thank_you_we_received_your": "Thank you. We received your message and will reply within three working days.",
     "name": "Name",
     "email": "Email",
     "topic": "Topic",
     "choose_a_topic": "Choose a topic",
     "message": "Message",
-    "i_agree_to_the_processing": "I agree to the processing of my personal data",
-    "could_not_send_your_message": "Could not send your message. Check the fields and try again",
-    "your_email_app_was_opened": "Your email app was opened. Review the message and send it there."
+    "consent_prefix": "I agree to the ",
+    "consent_link": "processing of my personal data",
+    "could_not_send_your_message": "We could not send your message. Check the fields and try again.",
+    "your_email_app_was_opened": "Your email app opened. Review and send your message."
   },
   "search": {
     "title": "Search · ISE Department",
@@ -236,7 +238,7 @@
     "search_the_site": "Search the site",
     "search": "Search",
     "search_results": "Search results",
-    "no_results_try_different_keywords": "No results. Try different keywords"
+    "no_results_try_different_keywords": "No results. Try different keywords."
   },
   "students": {
     "open_resource": "Open resource",

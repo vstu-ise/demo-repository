@@ -12,7 +12,7 @@
       :aria-current="selected === key ? 'true' : null" aria-controls="news-results"
       @click="selectFilter($event, key)">{{ filterLabel(key) }}</a>
   </nav>
-  <div v-if="view === 'list' && ['events','contests'].includes(selected)" class="flow">
+  <div v-if="showEventStatus" class="flow">
     <div class="actions" role="group" aria-label="[[ui.period]]">
       <button type="button" class="button"
         v-for="(label, key) in {all:'[[dynamic.all]]', past:'[[ui.past]]', current:'[[ui.current]]', future:'[[ui.future]]'}"

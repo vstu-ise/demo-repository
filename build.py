@@ -65,7 +65,7 @@ def translations(lang):
 
 
 def scripts(widgets, lang):
-    names = ["config", f"routes-{lang}", "navigation", "accessibility", "api", "search", "cookies"]
+    names = ["config", f"routes-{lang}", "navigation", "accessibility", "api", "typography", "search", "cookies"]
     if widgets:
         names.append("content")
         if "carousel" in widgets:

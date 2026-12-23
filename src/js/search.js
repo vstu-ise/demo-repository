@@ -9,10 +9,10 @@
   let loaded = false;
 
   function showResults() {
-    const query = input.value.toLocaleLowerCase().trim();
+    const query = ISE.searchText(input.value);
     list.replaceChildren();
     for (const row of rows) {
-      if (!query || !(row.title + ' ' + row.text).toLocaleLowerCase().includes(query)) continue;
+      if (!query || !ISE.searchText(row.title + ' ' + row.text).includes(query)) continue;
       const link = document.createElement('a');
       link.href = href(row.id);
       link.textContent = row.title;

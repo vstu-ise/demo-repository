@@ -4,7 +4,7 @@ body { margin: 0; }
 #app { min-height: 100vh; display: flex; flex-direction: column; background: var(--canvas); color: var(--ink); }
 a { color: inherit; text-decoration: none; }
 p, h1, h2, h3, dl, dd, dt { margin: 0; }
-h1, h2, h3, p, a, label, legend, span, li, dd, button { overflow-wrap: anywhere; }
+h1, h2, h3, h4, h5, h6, p, a, label, legend, span, li, dt, dd, button { overflow-wrap: anywhere; }
 h1 { font-size: clamp(1.875rem, 3.65vw, 3.25rem); line-height: 1.17; }
 h2 { font-size: clamp(1.5rem, 2.4vw, 2.125rem); line-height: 1.17; }
 h3 { font-size: 1.3125rem; line-height: 1.28; }
@@ -256,6 +256,8 @@ a:hover { text-decoration: none; }
 .form label, form[role=search] label { font-weight: 700; }
 .form label:not(.checkbox) { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .form .checkbox { display: flex; align-items: flex-start; gap: 10px; }
+.form .consent-link { color: var(--blue); text-decoration: underline; text-underline-offset: .18em; }
+.form .consent-link:hover { text-decoration: none; }
 .form input[type=checkbox] { inline-size: 1.15em; block-size: 1.15em; flex: 0 0 auto; }
 .result-card { min-height: 6rem; display: grid; gap: 8px; align-content: start; }
 .result-card span { color: var(--muted); }
@@ -402,6 +404,7 @@ html[lang=en] [data-language] span:last-child, html[lang=ru] [data-language] spa
 .portal strong, [data-widget="partners"] a, [data-widget="teacher-detail"] .page-intro a { color: var(--blue); text-decoration: underline; text-underline-offset: .18em; }
 .portal:hover { border-color: var(--blue); }
 .main a[href^="tel:"] { display: inline-block; white-space: nowrap; }
+.large-text .main a[href^="tel:"] { white-space: normal; }
 .portals { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .fold summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
 .fold summary::-webkit-details-marker { display: none; }
