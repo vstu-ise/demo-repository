@@ -936,3 +936,30 @@ body[data-page="project"] .news-article-media :is(.photo, .detail-cover-placehol
 }
 .large-text .guide--careers .guide-body, .large-text .guide--subjects .guide-group { grid-template-columns: minmax(0,1fr); }
 .large-text .guide-option { flex-wrap: wrap; border-radius: var(--small-radius); }
+
+/* Переносим названия дисциплин только между целыми словами. */
+.guide--subjects :is(button, span, small, h3, p, li) {
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-wrap: wrap;
+}
+.guide--subjects .guide-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+.guide--subjects .guide-option > span,
+.guide--subjects .guide-heading {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 490px) {
+  .guide--subjects .guide-option {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.large-text .guide--subjects .guide-option {
+  flex-direction: column;
+  align-items: flex-start;
+}
