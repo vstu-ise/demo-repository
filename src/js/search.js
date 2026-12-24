@@ -5,47 +5,130 @@
   const input = box.querySelector('input');
   const list = box.querySelector('ul');
   const empty = box.querySelector('[role=status]');
-  const rows = [];
-  let loaded = false;
+  const warning = box.querySelector('[role=alert]');
+  const rows = new Map();
+  const pending = new Set();
+  const failed = new Set();
+  const ready = new Set();
+
+  function field(value) {
+    const text = ISE.api.text(value).replace(/\s+/gu, ' ');
+    return { text, key: ISE.searchText(text) };
+  }
+
+  function indexRow(id, title, headings, paragraphs) {
+    const name = field(title);
+    if (!name.text) return;
+    rows.set(id, {
+      id, title: name,
+      headings: headings.map(field).filter(item => item.key && item.key !== name.key),
+      paragraphs: paragraphs.flatMap(value => value?.[lang] ?? value).map(field)
+        .filter(item => item.key && item.key !== name.key),
+    });
+  }
+
+  function match(row, query) {
+    const heading = row.headings.find(item => item.key.includes(query));
+    const context = heading || row.paragraphs.find(item => item.key.includes(query));
+    const rank = row.title.key === query ? 0 : row.title.key.includes(query) ? 1 :
+      heading ? 2 : context ? 3 : -1;
+    return { row, rank, context };
+  }
+
+  function snippet({ text, key }, query) {
+    if (text.length <= 150) return text;
+    const at = key.indexOf(query);
+    // Сначала берём слова с совпадением целиком, затем добавляем контекст.
+    const start = Math.max(0, Math.min(at - Math.floor((148 - query.length) / 2), text.length - 148));
+    const firstWord = text.lastIndexOf(' ', at) + 1;
+    const boundary = start ? text.indexOf(' ', start - 1) : -1;
+    const left = start && boundary < 0 ? firstWord : Math.min(firstWord, boundary + 1);
+    const end = text.indexOf(' ', at + query.length);
+    const right = left + 148 >= text.length || end < 0 ? text.length :
+      Math.max(end, text.lastIndexOf(' ', left + 148));
+    return (left ? '…' : '') + text.slice(left, right) + (right < text.length ? '…' : '');
+  }
+
+  function highlight(element, { text, key }, query) {
+    let from = 0;
+    for (let at = key.indexOf(query); at !== -1; at = key.indexOf(query, from)) {
+      const strong = document.createElement('strong');
+      element.append(text.slice(from, at));
+      from = at + query.length;
+      strong.textContent = text.slice(at, from);
+      element.append(strong);
+    }
+    element.append(text.slice(from));
+  }
 
   function showResults() {
     const query = ISE.searchText(input.value);
+    const focused = list.contains(document.activeElement) && document.activeElement.href;
     list.replaceChildren();
-    for (const row of rows) {
-      if (!query || !ISE.searchText(row.title + ' ' + row.text).includes(query)) continue;
+    const results = query ? [...rows.values()].map(row => match(row, query))
+      .filter(result => result.rank >= 0).sort((a, b) => a.rank - b.rank) : [];
+    for (const { row, context } of results.slice(0, 12)) {
       const link = document.createElement('a');
       link.href = href(row.id);
-      link.textContent = row.title;
+      highlight(link, row.title, query);
+      if (context) {
+        const small = document.createElement('small');
+        highlight(small, field(snippet(context, query)), query);
+        link.append(small);
+      }
       const item = document.createElement('li');
       item.append(link);
       list.append(item);
-      if (list.children.length >= 12) break;
+      if (link.href === focused) link.focus();
     }
-    empty.hidden = !query || list.children.length > 0;
+    empty.hidden = !query || results.length > 0 || pending.size > 0;
+    warning.hidden = failed.size === 0;
   }
 
-  async function loadMaterials() {
-    if (loaded) return;
-    loaded = true;
-    // Подгружаем индекс только при первом открытии. Работает и с file://.
-    const script = document.createElement('script');
-    script.src = ISE.navigation.root + 'assets/js/index-' + lang + '.js';
-    script.onload = () => { rows.unshift(...ISE.index); showResults(); };
-    script.onerror = () => { box.querySelector('[role=alert]').hidden = false; };
-    document.head.append(script);
-    const types = { news: 'news', projects: 'project', teachers: 'teacher' };
-    for (const [key, type] of Object.entries(types)) {
-      try {
+  function loadPages() {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = ISE.navigation.root + 'assets/js/index-' + lang + '.js?v=2';
+      script.onload = () => resolve(ISE.index);
+      script.onerror = reject;
+      document.head.append(script);
+    });
+  }
+
+  async function loadSource(key, type) {
+    if (ready.has(key) || pending.has(key)) return;
+    pending.add(key);
+    try {
+      if (key === 'pages') {
+        const pages = await loadPages();
+        for (const page of pages) indexRow(page.id, page.title, page.headings, page.paragraphs);
+      } else {
         const items = ISE.config.apiBase ? await ISE.api.getCollection(key, { preview: false }) : ISE.demo[key];
-        if (items.partial) box.querySelector('[role=alert]').hidden = false;
         for (const item of items) {
-          const local = value => value?.[lang] ?? value ?? '';
-          rows.push({ id: type + ':' + item.id, title: local(item.title),
-            text: [local(item.summary), local(item.body), local(item.interests)].join(' ') });
+          indexRow(type + ':' + item.id, item.title, [item.position, item.categoryName],
+            [item.summary, item.body, item.interests, item.technology, item.venue, item.disciplines]);
         }
-        showResults();
-      } catch { box.querySelector('[role=alert]').hidden = false; }
+        if (items.partial) {
+          failed.add(key);
+          return;
+        }
+      }
+      ready.add(key);
+      failed.delete(key);
+    } catch (error) {
+      failed.add(key);
+      console.warn('Search:', key, error);
+    } finally {
+      pending.delete(key);
+      showResults();
     }
+  }
+
+  function loadMaterials() {
+    loadSource('pages');
+    loadSource('news', 'news');
+    loadSource('projects', 'project');
+    loadSource('teachers', 'teacher');
   }
 
   function setOpen(open) {

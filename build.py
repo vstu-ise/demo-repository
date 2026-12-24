@@ -1,5 +1,6 @@
 import argparse
 import html
+from html.parser import HTMLParser
 from hashlib import sha256
 import json
 import re
@@ -93,6 +94,44 @@ def scripts(widgets, lang):
     return paths
 
 
+class SearchContent(HTMLParser):
+    """Индексируем только содержательные блоки страницы до добавления общего макета."""
+    def __init__(self):
+        super().__init__()
+        self.headings = []
+        self.paragraphs = []
+        self.skip = []
+        self.block = None
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"br", "img", "hr", "input", "source", "wbr"}:
+            return
+        attrs = dict(attrs)
+        if (self.skip or tag in {"nav", "form", "button", "template", "script", "style", "svg"}
+                or "data-widget" in attrs or "hidden" in attrs or attrs.get("role") in {"status", "alert"}
+                or (tag == "a" and {"button", "knopka"}.intersection(attrs.get("class", "").split()))):
+            self.skip.append(tag)
+        elif tag in {"h1", "h2", "h3", "h4", "h5", "h6", "summary", "p", "li"}:
+            self.block = tag
+            self.parts = []
+
+    def handle_data(self, data):
+        if self.block and not self.skip:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if self.skip:
+            if self.skip[-1] == tag:
+                self.skip.pop()
+        elif tag == self.block:
+            text = " ".join("".join(self.parts).split())
+            target = self.paragraphs if tag in {"p", "li"} else self.headings
+            if text and text not in target:
+                target.append(text)
+            self.block = None
+
+
 def build(output):
     data = SOURCE / "data"
     parts = SOURCE / "components"
@@ -164,9 +203,11 @@ def build(output):
             if TOKEN.search(documents[url]):
                 raise ValueError(f"Остался шаблон в {url}")
             if not page.get("detail") and key not in {"404", "search", "program-detail", "program-years", "program-career"}:
-                plain = re.sub(r"<[^>]*>|{{.*?}}", " ", content, flags=re.S)
-                index[lang].append(dict(id=key, title=html.unescape(values["title"].split(" · ")[0]),
-                                        text=" ".join(html.unescape(plain).split())))
+                parsed = SearchContent()
+                parsed.feed(content)
+                title = html.unescape(values["title"].split(" · ")[0])
+                headings = [h for h in parsed.headings if h != " ".join(title.split())]
+                index[lang].append(dict(id=key, title=title, headings=headings, paragraphs=parsed.paragraphs))
 
     assets = output / "assets"
     shutil.copytree(SOURCE / "assets", assets, dirs_exist_ok=True)

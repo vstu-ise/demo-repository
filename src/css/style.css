@@ -382,7 +382,9 @@ html[lang=en] [data-language] span:last-child, html[lang=ru] [data-language] spa
 }
 .poisk > p { padding: 16px; }
 .poisk ul { list-style: none; padding: 0; margin: 0; max-height: 36dvh; overflow-y: auto; }
-.poisk a { display: block; padding: 10px; }
+.poisk a { display: block; padding: 10px; overflow-wrap: anywhere; }
+.poisk a small { display: block; margin-top: 4px; font-size: .875em; line-height: 1.4; color: var(--muted); }
+.poisk a strong { font-weight: 700; color: var(--blue); }
 .poisk a:is(:hover,:focus) { background: var(--tint); }
 .foot-top, .cookies { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
 .vk { display: grid; place-items: center; width: 44px; height: 44px; }
