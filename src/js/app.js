@@ -35,6 +35,14 @@
         : ISE.api.webLink(item.image);
       const usesMedia = type === 'news' || type === 'project';
       const slides = usesMedia ? ISE.api.publicationMedia({ ...item, image }) : [];
+      if (type === 'news') {
+        const firstVideo = slides.findIndex(slide => slide.type === 'video');
+        if (firstVideo >= 0) {
+          const [video] = slides.splice(firstVideo, 1);
+          video.poster ||= slides.find(slide => slide.type === 'image')?.src;
+          slides.unshift(video);
+        }
+      }
       const coverPlaceholder = usesMedia && !slides.length ? ISE.api.defaultCover(type, item) : '';
       const eventTimes = [];
       const isEvent = item.category === 'events' || item.categorySlug === 'events' || Boolean(item.eventDate) || String(item.id).startsWith('event-');

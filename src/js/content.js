@@ -75,11 +75,17 @@
         const coverMeta = [date, coverCategory].filter(Boolean).join(' · ');
         let image = isTeacher ? ISE.api.teacherPhoto(item.image || profile.value?.image, item.gender || profile.value?.gender) : webLink(item.image);
 
+        const media = isNews && showCover ? ISE.api.publicationMedia(item) : [];
+        const video = media.find(slide => slide.type === 'video');
+        const coverImage = media.find(slide => slide.type === 'image');
+        if (isNews && showCover) image = coverImage?.src || '';
+        const videoPoster = video?.poster || coverImage?.src;
+
         if ((isNews || type === 'project') && !image) {
           image = ISE.api.defaultCover(type, item);
         }
         return { title, isTeacher, isNews, showCover, coverMeta, technology, action, demoLabel: item.demo ? ISE.labels.demo : '', meta: meta.filter(Boolean).join(' · '),
-          detail, synopsis, extra, teacherDetails, image, alt: translation(item.imageAlt, lang) };
+          detail, synopsis, extra, teacherDetails, image, video, videoPoster, alt: translation(item.imageAlt, lang) };
       }) };
     },
   });

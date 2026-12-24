@@ -8,9 +8,12 @@
     </dialog>
     <teleport :key="expanded" to="#gallery-viewer" :disabled="!expanded">
       <div class="gallery-stage">
-        <video v-if="active.type === 'video' && !failed" :key="active.src"
+        <iframe v-if="active.embed" :key="active.embed" class="gallery-video video-embed"
+          :src="active.embed" :title="alt" loading="lazy"
+          allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <video v-else-if="active.type === 'video' && !failed" :key="active.src"
           ref="video" class="gallery-video" :src="active.src" :poster="active.poster || undefined"
-          :aria-label="alt" controls playsinline preload="metadata" @error="failed = true"></video>
+          :aria-label="alt" controls playsinline :preload="deferVideo ? 'none' : 'metadata'" @error="failed = true"></video>
         <a v-else-if="failed" class="gallery-unavailable button" :href="active.src" target="_blank" rel="noopener">
           [[ui.open_media]] ↗
         </a>

@@ -45,18 +45,39 @@
     return webLink(path.startsWith('media/') ? '/' + path : path);
   }
 
+  function vkEmbedUrl(url) {
+    if (url.protocol !== 'https:' || !['vkvideo.ru', 'vk.com', 'vk.ru'].includes(url.host)) return '';
+    const match = url.pathname.match(/^\/video(-?\d+)_(\d+)\/?$/);
+    const isEmbed = url.pathname === '/video_ext.php';
+    const oid = match?.[1] || (isEmbed && url.searchParams.get('oid'));
+    const id = match?.[2] || (isEmbed && url.searchParams.get('id'));
+    if (!/^-?\d+$/.test(oid) || !/^\d+$/.test(id)) return '';
+    const params = new URLSearchParams({ oid, id });
+    const hash = url.searchParams.get('hash');
+    if (hash && /^[\w-]+$/.test(hash)) params.set('hash', hash);
+    return 'https://vkvideo.ru/video_ext.php?' + params;
+  }
+
   function publicationMedia(item) {
     const slides = new Map();
     function add(type, value, caption, poster) {
       const src = mediaUrl(value);
       if (!src) return;
-      const key = new URL(src, location.href).href;
+      const url = new URL(src, location.href);
+      const key = url.href;
+      const embed = vkEmbedUrl(url);
+      if (embed) type = 'video';
+      if (/\.(mp4|m4v|webm|ogv|ogg|mov)$/i.test(new URL(key).pathname)) type = 'video';
       const existing = slides.get(key);
       if (existing) {
+        if (type === 'video') {
+          existing.type = 'video';
+          existing.poster ||= mediaUrl(poster);
+        }
         if (caption && !existing.alt) existing.alt = caption;
         return;
       }
-      slides.set(key, { type, src, alt: caption, poster: mediaUrl(poster) });
+      slides.set(key, { type, src, embed, alt: caption, poster: mediaUrl(poster) });
     }
 
     add('image', item.image);
@@ -68,11 +89,15 @@
         continue;
       }
       const caption = field(entry, 'caption') || field(entry, 'alt');
-      const file = entry.file || entry.url;
-      const video = entry.video_url || (entry.type === 'video' && file);
-      const photo = entry.image || entry.photo || (entry.type !== 'video' && file);
+      const file = entry.file || entry.file_url || entry.url;
+      const mediaType = String(entry.type || entry.kind || '').toLowerCase();
+      const mimeType = String(entry.mime_type || entry.content_type || entry.file?.mime_type || '').toLowerCase();
+      const isVideo = mediaType === 'video' || mediaType.startsWith('video/') || mimeType.startsWith('video/');
+      const video = entry.video_url || entry.video || (isVideo && file);
+      const photo = entry.image || entry.photo;
       if (photo) add('image', photo, caption);
-      if (video) add('video', video, caption, entry.poster || entry.image);
+      if (video) add('video', video, caption, entry.poster || photo);
+      else if (file) add('image', file, caption, entry.poster || photo);
     }
     return [...slides.values()];
   }

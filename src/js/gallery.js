@@ -1,6 +1,6 @@
 ISE.PhotoGallery = {
   template: '#gallery-template',
-  props: { item: Object, slides: Array },
+  props: { item: Object, slides: Array, deferVideo: Boolean },
   setup(props) {
     const { computed, ref, watch } = Vue;
     const index = ref(0);

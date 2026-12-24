@@ -5,7 +5,7 @@
       <div class="card news-article-layout">
         <div class="news-article-media">
           <photo-gallery v-if="detail.slides.length" :item="detail.item" :slides="detail.slides"
-            :key="detail.item.id"></photo-gallery>
+            :key="detail.item.id" :defer-video="detail.type === 'news'"></photo-gallery>
           <div v-else-if="detail.coverPlaceholder" class="detail-cover-placeholder">
             <img :src="detail.coverPlaceholder" alt="">
           </div>

@@ -2,7 +2,13 @@
 <article class="card content-card"
   :class="['content-card--' + type, { 'content-card--with-cover': card.showCover }]">
   <div v-if="!card.isNews || 	card.showCover" class="card-media" :class="{ portrait: card.isTeacher }">
-    <img v-if="card.image"
+    <iframe v-if="card.video?.embed" :key="card.video.embed" class="card-video video-embed"
+      :src="card.video.embed" :title="card.title" loading="lazy"
+      allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    <video v-else-if="card.video" :key="card.video.src" class="card-video" :src="card.video.src"
+      :poster="card.videoPoster" :aria-label="card.title" controls playsinline preload="none"
+      @click.stop @keydown.stop @touchstart.passive.stop @touchend.passive.stop></video>
+    <img v-else-if="card.image"
      :src="card.image"
      @error="useDefaultCover"
      :alt="card.alt"
