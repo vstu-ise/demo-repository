@@ -36,7 +36,7 @@
     const types = { news: 'news', projects: 'project', teachers: 'teacher' };
     for (const [key, type] of Object.entries(types)) {
       try {
-        const items = ISE.config.apiBase ? await ISE.api.getCollection(key) : ISE.demo[key];
+        const items = ISE.config.apiBase ? await ISE.api.getCollection(key, { preview: false }) : ISE.demo[key];
         if (items.partial) box.querySelector('[role=alert]').hidden = false;
         for (const item of items) {
           const local = value => value?.[lang] ?? value ?? '';

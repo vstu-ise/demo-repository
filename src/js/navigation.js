@@ -63,6 +63,15 @@
     for (const [key, value] of params) {
       if (['id', 'category', 'q', 'topic', 'search', 'view', 'slug'].includes(key)) other.searchParams.set(key, value);
     }
+    const page = document.body.dataset.page;
+    const token = params.get('preview_token');
+    if (token) {
+      other.searchParams.delete('preview_token');
+      if (params.get('id') && ['article', 'project'].includes(page) &&
+        other.origin === location.origin && other.pathname.endsWith('/' + page + '.html')) {
+        other.searchParams.set('preview_token', token);
+      }
+    }
     languageLink.href = other.href;
     // Анимируем ползунок только при фактической смене языка.
     if (document.referrer && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
