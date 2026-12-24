@@ -62,6 +62,13 @@
       const parent = node.parentElement;
       if (!parent || !node.data.trim() || parent.closest(ignored)) return;
       let text = typography(node.data, lang);
+      if (parent.closest('.guide--subjects')) {
+        text = text.replace(/\u00ad/gu, '')
+          .replace(/(?<=[\p{L}\p{N}])[-\u2010](?=[\p{L}\p{N}])/gu, '\u2011');
+        if (lang === 'ru') {
+          text = text.replace(/(?<![\p{L}\p{N}‑-])(без|близ|в|во|вместо|вне|внутри|вокруг|для|до|за|из|изо|из‑за|из‑под|к|ко|меж|между|на|над|надо|о|об|обо|около|от|ото|перед|по|под|подо|после|при|про|ради|с|со|сквозь|среди|у|через|и|а|но|или|либо)[ \t]+(?=[«(]?[\p{L}\p{N}])/giu, '$1' + nbsp);
+        }
+      }
       if (parent.matches('h1,h2,h3,h4,h5,h6') && !node.nextSibling) {
         text = text.replace(/(?<=\p{Ll}{3})\.(?=\s*$)/u, '');
       }
