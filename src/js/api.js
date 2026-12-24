@@ -84,8 +84,8 @@
     announcements: 'education/announcements/', documents: 'education/documents/',
     programs: 'education/programs/', admission: 'education/admission/',
   };
-  async function request(url) {
-    const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+  async function request(url, options = {}) {
+    const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(12000), ...options });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     return response.json();
   }
@@ -228,7 +228,23 @@
     return items;
   }
 
-  async function getCollection(key) {
+  async function getCollection(key, { preview = true } = {}) {
+    const { params } = ISE.navigation;
+    const token = params.get('preview_token');
+    const id = params.get('id');
+    const page = document.body.dataset.page;
+    if (preview && token && id && ((page === 'article' && key === 'news') ||
+      (page === 'project' && key === 'projects'))) {
+      const isEvent = page === 'article' && id.startsWith('event-');
+      const resource = isEvent ? 'events' : key;
+      const slug = isEvent ? id.slice('event-'.length) : id;
+      if (!/^[\p{L}\p{N}_-]+$/u.test(slug)) return [];
+      const query = new URLSearchParams({ preview_token: token });
+      const row = await request(apiUrl('/' + paths[resource] + encodeURIComponent(slug) + '/?' + query),
+        { cache: 'no-store' });
+      return [{ ...normalize(resource, row), id }];
+    }
+
     if (key === 'newsCategories' || key === 'categories' || key === 'catalog') return records(key);
     if (key === 'documents') {
       const rows = await records(key);
